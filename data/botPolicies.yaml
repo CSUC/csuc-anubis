@@ -38,11 +38,19 @@ bots:
   #   - Marginalia
   #   - Mojeek
   - import: (data)/crawlers/_allow-good.yaml
+
+  # Bots acadèmics: Google Scholar, CrossRef, Unpaywall, CORE, Semantic Scholar,
+  # OpenAIRE, BASE, RECOLECTA, Dimensions
+  - import: (data)/crawlers/academic-bots.yaml
+
   # Challenge Firefox AI previews
   - import: (data)/clients/x-firefox-ai.yaml
 
   # Allow common "keeping the internet working" routes (well-known, favicon, robots.txt)
   - import: (data)/common/keep-internet-working.yaml
+
+  # Permet l'endpoint OAI-PMH sense challenge (protocol de recol·lecció)
+  - import: (data)/common/allow-oai-pmh.yaml
 
   # # Punish any bot with "bot" in the user-agent string
   # # This is known to have a high false-positive rate, use at your own risk

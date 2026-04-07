@@ -1,0 +1,6 @@
+# Permet l'accés a l'endpoint OAI-PMH sense challenge.
+# OAI-PMH és el protocol estàndard de recol·lecció de metadades
+# entre repositoris. Els harvesters no executen JavaScript.
+- name: oai-pmh-endpoint
+  path_regex: ^/oai(/.*)?$
+  action: ALLOW
