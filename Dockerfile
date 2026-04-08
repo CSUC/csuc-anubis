@@ -1,20 +1,14 @@
-FROM golang:1.24-bookworm AS builder
+# Sin apt: en vuestro CI fallan las firmas (Debian y Ubuntu). Misma familia que rpb7-frontend (Alpine + apk).
+FROM golang:1.24-alpine AS builder
 
-# Actualizar el llavero de Debian antes de apt: en CI a veces falla apt-get update con NO_PUBKEY
-# porque la imagen base trae debian-archive-keyring antiguo respecto a los mirrors.
-RUN set -eux; \
-    curl -fsSL -o /tmp/debian-archive-keyring.deb \
-      "http://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2023.3+deb12u2_all.deb"; \
-    dpkg -i /tmp/debian-archive-keyring.deb; \
-    rm -f /tmp/debian-archive-keyring.deb
-
-RUN apt-get update && apt-get install -y brotli zstd nodejs npm && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache bash git nodejs npm
 
 WORKDIR /build
-COPY . .
-
+COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
-ENV PATH="/build/node_modules/.bin:${PATH}"
+
+COPY . .
+ENV PATH=/build/node_modules/.bin:$PATH
 
 RUN mkdir -p web/static/locales && \
     cp lib/localization/locales/*.json web/static/locales/
@@ -34,13 +28,10 @@ RUN cd web && \
 RUN go generate ./...
 
 ARG VERSION=1.25.0-csuc
+ENV CGO_ENABLED=0
 RUN go build -o /anubis -ldflags "-s -w -X 'github.com/TecharoHQ/anubis.Version=${VERSION}'" ./cmd/anubis
 
-FROM debian:bookworm-slim
-# bookworm-slim no trae curl; ADD descarga el .deb sin usar apt.
-ADD http://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2023.3+deb12u2_all.deb /tmp/debian-archive-keyring.deb
-RUN dpkg -i /tmp/debian-archive-keyring.deb && rm -f /tmp/debian-archive-keyring.deb \
-    && apt-get update && apt-get install -y --no-install-recommends ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+FROM alpine:3.21
+RUN apk add --no-cache ca-certificates
 COPY --from=builder /anubis /usr/local/bin/anubis
-ENTRYPOINT ["anubis"]
+ENTRYPOINT ["/usr/local/bin/anubis"]

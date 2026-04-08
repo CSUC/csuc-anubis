@@ -1,5 +1,6 @@
-# Imagen Anubis CSUC: build y push al registry solo en la rama master
-# (incluye el merge a master; cada push a master dispara el job).
+# Imagen Anubis CSUC: build y push al registry cuando:
+# - Hay un merge request con destino master (cada actualización del MR), o
+# - Hay push a la rama master (p. ej. tras fusionar el MR).
 
 variables:
   DOCKER_HOST: tcp://localhost:2375
@@ -15,12 +16,19 @@ build-and-push:
   tags:
     - noucluster
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"
     - if: $CI_COMMIT_BRANCH == "master"
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_TOKEN" registry.git.xc.csuc.cat
   script:
     - |
       IMAGE_TAG="${CI_COMMIT_SHORT_SHA}"
-      echo "Construint imatge ${CI_REGISTRY_IMAGE}:${IMAGE_TAG}"
-      docker build -f Dockerfile -t "${CI_REGISTRY_IMAGE}:${IMAGE_TAG}" .
+      echo "Construyendo imagen ${CI_REGISTRY_IMAGE}:${IMAGE_TAG}"
+      # Igual que rpb7_base_build_image/.gitlab-ci.yml (docker build dins DinD)
+      docker build \
+        --add-host=repositori.csuc.cat:192.168.253.114 \
+        --network=host \
+        -f Dockerfile \
+        -t "${CI_REGISTRY_IMAGE}:${IMAGE_TAG}" \
+        .
       docker push "${CI_REGISTRY_IMAGE}:${IMAGE_TAG}"
