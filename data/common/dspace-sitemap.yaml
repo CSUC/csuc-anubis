@@ -1,0 +1,5 @@
+# Sitemap: imprescindible per a SEO. Generat per DSpace i servit
+# tant des del frontend (sitemap.xml) com des del backend.
+- name: dspace-sitemap
+  path_regex: ^/sitemap
+  action: ALLOW

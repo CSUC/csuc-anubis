@@ -5,8 +5,8 @@ $`npm run assets`;
     method.build({
       name: "anubis",
       description:
-        "Anubis weighs the souls of incoming HTTP requests and uses a sha256 proof-of-work challenge in order to protect upstream resources from scraper bots.",
-      homepage: "https://anubis.techaro.lol",
+        "Web security system that uses a SHA-256 proof-of-work challenge to protect upstream resources from scraper bots.",
+      homepage: "https://git.xc.csuc.cat/aip/anubis",
       license: "MIT",
       goarch,
 

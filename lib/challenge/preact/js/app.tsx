@@ -18,25 +18,22 @@ interface PreactInfo {
   difficulty: number;
   connection_security_message: string;
   loading_message: string;
-  pensive_url: string;
 }
 
 const App = () => {
   const [state, setState] = useState<PreactInfo>();
-  const [imageURL, setImageURL] = useState<string | null>(null);
   const [passed, setPassed] = useState<boolean>(false);
   const [challenge, setChallenge] = useState<string | null>(null);
 
   useEffect(() => {
     setState(j("preact_info"));
-  });
+  }, []);
 
   useEffect(() => {
     if (state === undefined) {
       return;
     }
 
-    setImageURL(state?.pensive_url);
     const hash = new Sha256("");
     hash.update(state.challenge);
     setChallenge(toHexString(hash.digestSync()));
@@ -63,16 +60,18 @@ const App = () => {
       return;
     }
 
-    window.location.href = u(state.redir, {
+    const redir = state.redir;
+    if (typeof redir !== "string" || redir.length === 0) {
+      return;
+    }
+
+    window.location.href = u(redir, {
       result: challenge,
     });
   }, [passed]);
 
   return (
     <>
-      {imageURL !== null && (
-        <img src={imageURL} style={{ width: "100%", maxWidth: "256px" }} />
-      )}
       {state !== undefined && (
         <>
           <p id="status">{state.loading_message}</p>

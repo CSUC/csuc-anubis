@@ -1,0 +1,8 @@
+# Rangos IPv4 de rastreo de búsqueda de Google: ALLOW sense PoW encara que el User-Agent
+# no coincideixi amb la regla (data)/crawlers/googlebot.yaml (aquella exige UA + IP).
+# Documentació: https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot
+- name: google-search-crawler-ipv4-no-challenge
+  remote_addresses:
+    - "66.249.64.0/20"
+    - "192.178.4.0/22"
+  action: ALLOW

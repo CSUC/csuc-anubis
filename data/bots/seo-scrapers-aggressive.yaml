@@ -1,0 +1,30 @@
+# Scrapers d'auditoria SEO/web extremadament agressius.
+# SiteImprove pot col·lapsar DSpace 7 rastrejant milions de pàgines
+# de browse/search (referència: wiki.lyrasis.org, comunitat DSpace).
+- name: siteimprove
+  user_agent_regex: (?i:SiteImprove)
+  action: DENY
+
+- name: screaming-frog
+  user_agent_regex: (?i:Screaming\s?Frog)
+  action: DENY
+
+- name: ahrefs
+  user_agent_regex: (?i:AhrefsBot)
+  action: DENY
+
+- name: mj12bot
+  user_agent_regex: (?i:MJ12bot)
+  action: DENY
+
+- name: semrush
+  user_agent_regex: (?i:SemrushBot)
+  action: DENY
+
+- name: dotbot
+  user_agent_regex: (?i:DotBot)
+  action: DENY
+
+- name: blexbot
+  user_agent_regex: (?i:BLEXBot)
+  action: DENY

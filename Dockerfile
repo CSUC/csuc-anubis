@@ -34,4 +34,6 @@ RUN go build -o /anubis -ldflags "-s -w -X 'github.com/TecharoHQ/anubis.Version=
 FROM alpine:3.21
 RUN apk add --no-cache ca-certificates
 COPY --from=builder /anubis /usr/local/bin/anubis
+# Polítiques per projecte: cada Deployment tria la seva via POLICY_FNAME
+COPY policies/ /etc/anubis/policies/
 ENTRYPOINT ["/usr/local/bin/anubis"]

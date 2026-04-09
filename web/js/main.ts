@@ -16,11 +16,6 @@ const j = (id: string): any | null => {
   return JSON.parse(elem.textContent);
 };
 
-const imageURL = (mood, cacheBuster, basePrefix) =>
-  u(`${basePrefix}/.within.website/x/cmd/anubis/static/img/${mood}.webp`, {
-    cacheBuster,
-  });
-
 // Detect available languages by loading the manifest
 const getAvailableLanguages = async () => {
   const basePrefix = j("anubis_base_prefix");
@@ -72,14 +67,23 @@ const loadTranslations = async (lang) => {
   }
 };
 
-const getRedirectUrl = () => {
+// Després del challenge, cal passar a pass-challenge un redir vàlid.
+// Si PUBLIC_URL coincideix amb la pàgina actual, el codi original només llegia ?redir=;
+// a la primera visita a / no hi ha query → null → "parse null" al servidor.
+const getRedirectUrl = (): string => {
   const publicUrl = j("anubis_public_url");
-  if (publicUrl === null) {
-    return;
+  const pathAndQuery =
+    window.location.pathname + window.location.search || "/";
+
+  if (publicUrl === null || publicUrl === "") {
+    return window.location.href;
   }
   if (publicUrl && window.location.href.startsWith(publicUrl)) {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get("redir");
+    const fromQuery = new URLSearchParams(window.location.search).get("redir");
+    if (fromQuery != null && fromQuery !== "") {
+      return fromQuery;
+    }
+    return pathAndQuery;
   }
   return window.location.href;
 };
@@ -115,9 +119,6 @@ const t = (key) => translations[`js_${key}`] || translations[key] || key;
   const status: HTMLParagraphElement = document.getElementById(
     "status",
   ) as HTMLParagraphElement;
-  const image: HTMLImageElement = document.getElementById(
-    "image",
-  ) as HTMLImageElement;
   const title: HTMLHeadingElement = document.getElementById(
     "title",
   ) as HTMLHeadingElement;
@@ -138,10 +139,9 @@ const t = (key) => translations[`js_${key}`] || translations[key] || key;
     });
   }
 
-  const ohNoes = ({ titleMsg, statusMsg, imageSrc }) => {
+  const ohNoes = ({ titleMsg, statusMsg }) => {
     title.innerHTML = titleMsg;
     status.innerHTML = statusMsg;
-    image.src = imageSrc;
     progress.style.display = "none";
   };
 
@@ -152,7 +152,6 @@ const t = (key) => translations[`js_${key}`] || translations[key] || key;
       ohNoes({
         titleMsg: `${t("missing_feature")} ${name}`,
         statusMsg: msg,
-        imageSrc: imageURL("reject", anubisVersion, basePrefix),
       });
       return;
     }
@@ -165,7 +164,6 @@ const t = (key) => translations[`js_${key}`] || translations[key] || key;
     ohNoes({
       titleMsg: t("challenge_error"),
       statusMsg: t("challenge_error_msg"),
-      imageSrc: imageURL("reject", anubisVersion, basePrefix),
     });
     return;
   }
@@ -235,10 +233,10 @@ const t = (key) => translations[`js_${key}`] || translations[key] || key;
       container.style.height = "2rem";
       container.style.borderRadius = "1rem";
       container.style.cursor = "pointer";
-      container.style.background = "#b16286";
+      container.style.background = "#5a9fd4";
       container.style.color = "white";
       container.style.fontWeight = "bold";
-      container.style.outline = "4px solid #b16286";
+      container.style.outline = "4px solid #5a9fd4";
       container.style.outlineOffset = "2px";
       container.style.width = "min(20rem, 90%)";
       container.style.margin = "1rem auto 2rem";
@@ -275,7 +273,6 @@ const t = (key) => translations[`js_${key}`] || translations[key] || key;
     ohNoes({
       titleMsg: t("calculation_error"),
       statusMsg: `${t("calculation_error_msg")} ${err.message}`,
-      imageSrc: imageURL("reject", anubisVersion, basePrefix),
     });
   }
 })();

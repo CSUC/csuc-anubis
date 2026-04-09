@@ -1,0 +1,31 @@
+# Rutes pesades de DSpace 7 Angular: browse, search, discover.
+# Bots que les rastreguin intensivament generen milions de pàgines
+# (combinacions facetes × paginació) i col·lapsen el SSR d'Angular.
+# Difficulty alt per descoratjar scrapers; navegadors reals ho passen ràpid.
+- name: dspace-browse
+  path_regex: ^/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-search
+  path_regex: ^/search
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-community-browse
+  path_regex: ^/communities/.*/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-collection-browse
+  path_regex: ^/collections/.*/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8

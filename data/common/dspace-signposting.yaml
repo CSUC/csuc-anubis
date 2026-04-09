@@ -1,0 +1,5 @@
+# Signposting: metadades FAIR per a descobriment acadèmic (linksets, typed links).
+# Necessari perquè agregadors i validadors FAIR puguin accedir-hi.
+- name: dspace-signposting
+  path_regex: ^/signposting(/.*)?$
+  action: ALLOW

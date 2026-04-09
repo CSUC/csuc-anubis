@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"strings"
 
 	"github.com/TecharoHQ/anubis"
@@ -222,6 +223,33 @@ func computeXFFHeader(remoteAddr string, origXFFHeader string, pref XFFComputePr
 func NoStoreCache(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
+		next.ServeHTTP(w, r)
+	})
+}
+
+// SyntheticForwardedHeaders omple X-Forwarded-Proto, X-Forwarded-Host i X-Forwarded-Uri
+// quan el proxy del perímetre no les envia (p. ex. Apache cap a NodePort). Això evita
+// redireccions trencades al flux del challenge (constructRedirectURL) i manté coherència
+// amb PUBLIC_URL. Només s’omplen valors buits (no es sobreescriuen les del edge de confiança).
+func SyntheticForwardedHeaders(publicURL string, next http.Handler) http.Handler {
+	publicURL = strings.TrimSpace(publicURL)
+	if publicURL == "" {
+		return next
+	}
+	pu, err := url.Parse(publicURL)
+	if err != nil || pu.Scheme == "" || pu.Host == "" {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Forwarded-Proto") == "" {
+			r.Header.Set("X-Forwarded-Proto", pu.Scheme)
+		}
+		if r.Header.Get("X-Forwarded-Host") == "" {
+			r.Header.Set("X-Forwarded-Host", pu.Host)
+		}
+		if r.Header.Get("X-Forwarded-Uri") == "" {
+			r.Header.Set("X-Forwarded-Uri", r.URL.RequestURI())
+		}
 		next.ServeHTTP(w, r)
 	})
 }

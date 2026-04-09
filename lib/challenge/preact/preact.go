@@ -8,6 +8,8 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/TecharoHQ/anubis"
@@ -38,18 +40,46 @@ type impl struct{}
 
 func (i *impl) Setup(mux *http.ServeMux) {}
 
+// passChallengeBaseURL construeix l’URL absolut de pass-challenge quan PUBLIC_URL està definit,
+// perquè el client no depengui de resoldre URLs relatives (proxies / base URL incorrectes → redir null).
+func passChallengeBaseURL(r *http.Request) (*url.URL, error) {
+	apiPath := strings.TrimRight(anubis.BasePrefix, "/") + "/.within.website/x/cmd/anubis/api/pass-challenge"
+	if !strings.HasPrefix(apiPath, "/") {
+		apiPath = "/" + apiPath
+	}
+	pub := strings.TrimSpace(anubis.PublicUrl)
+	if pub != "" {
+		base, err := url.Parse(strings.TrimRight(pub, "/"))
+		if err == nil && base.Scheme != "" && base.Host != "" {
+			rel := strings.Trim(apiPath, "/")
+			parts := strings.Split(rel, "/")
+			var segs []string
+			for _, p := range parts {
+				if p != "" {
+					segs = append(segs, p)
+				}
+			}
+			if len(segs) == 0 {
+				return nil, fmt.Errorf("can't render page: empty pass-challenge path")
+			}
+			return base.JoinPath(segs...), nil
+		}
+	}
+	return r.URL.Parse(apiPath)
+}
+
 func (i *impl) Issue(w http.ResponseWriter, r *http.Request, lg *slog.Logger, in *challenge.IssueInput) (templ.Component, error) {
 	if err := in.Valid(); err != nil {
 		return nil, err
 	}
 
-	u, err := r.URL.Parse(anubis.BasePrefix + "/.within.website/x/cmd/anubis/api/pass-challenge")
+	u, err := passChallengeBaseURL(r)
 	if err != nil {
 		return nil, fmt.Errorf("can't render page: %w", err)
 	}
 
 	q := u.Query()
-	q.Set("redir", r.URL.String())
+	q.Set("redir", r.URL.RequestURI())
 	q.Set("id", in.Challenge.ID)
 	u.RawQuery = q.Encode()
 

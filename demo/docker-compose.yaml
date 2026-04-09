@@ -1,0 +1,19 @@
+services:
+  anubis:
+    image: ghcr.io/techarohq/anubis:latest
+    environment:
+      BIND: ":8080"
+      DIFFICULTY: "4"
+      METRICS_BIND: ":9090"
+      SERVE_ROBOTS_TXT: "true"
+      TARGET: "http://webapp"
+      USE_REMOTE_ADDRESS: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - webapp
+
+  webapp:
+    image: nginx:alpine
+    volumes:
+      - "./www:/usr/share/nginx/html:ro"

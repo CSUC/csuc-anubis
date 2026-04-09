@@ -1,6 +1,9 @@
 # Permet l'accés a l'endpoint OAI-PMH sense challenge.
 # OAI-PMH és el protocol estàndard de recol·lecció de metadades
 # entre repositoris. Els harvesters no executen JavaScript.
+#
+# DSpace 7: OAI viu sota /server/oai (no /oai com en versions anteriors).
+# Mantenim ambdues rutes per compatibilitat amb redirects del frontend.
 - name: oai-pmh-endpoint
-  path_regex: ^/oai(/.*)?$
+  path_regex: ^/(server/)?oai(/.*)?$
   action: ALLOW

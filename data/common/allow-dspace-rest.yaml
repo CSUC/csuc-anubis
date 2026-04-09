@@ -1,0 +1,13 @@
+# DSpace 7: la REST API viu sota /server (p. ex. /server/api/config).
+# L'Angular UI fa peticions XHR a /server/api/... tant en SSR com al navegador.
+# Sense ALLOW, Anubis respon challenge HTML en comptes de JSON i la UI es trenca.
+#
+# ALLOW a /server/api (necessari per Angular) i /server/hal (HAL browser).
+# OAI i SWORD tenen fitxers separats (allow-oai-pmh.yaml, dspace-swordv2.yaml).
+- name: dspace-rest-api
+  path_regex: ^/server/api(/.*)?$
+  action: ALLOW
+
+- name: dspace-hal-browser
+  path_regex: ^/server(/)?$
+  action: ALLOW

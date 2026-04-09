@@ -1,53 +1,20 @@
 :root {
-  --body-sans-font: Geist, sans-serif;
-  --body-preformatted-font: Iosevka Curly Iaso, monospace;
-  --body-title-font: Podkova, serif;
+  --body-sans-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --body-preformatted-font: "Cascadia Code", "Fira Code", monospace;
+  --body-title-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --background: #1d2021;
-  --text: #f9f5d7;
-  --text-selection: #d3869b;
-  --preformatted-background: #3c3836;
-  --link-foreground: #b16286;
-  --link-background: #282828;
-  --blockquote-border-left: 1px solid #bdae93;
+  --background: #333;
+  --text: #f0f0f0;
+  --text-selection: #5a9fd4;
+  --preformatted-background: #444;
+  --link-foreground: #7cb8e4;
+  --link-background: transparent;
+  --blockquote-border-left: 1px solid #888;
 
-  --progress-bar-outline: #b16286 solid 4px;
-  --progress-bar-fill: #b16286;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --background: #f9f5d7;
-    --text: #1d2021;
-    --text-selection: #d3869b;
-    --preformatted-background: #ebdbb2;
-    --link-foreground: #b16286;
-    --link-background: #fbf1c7;
-    --blockquote-border-left: 1px solid #655c54;
-  }
+  --progress-bar-outline: #5a9fd4 solid 4px;
+  --progress-bar-fill: #5a9fd4;
 }
 
-@font-face {
-  font-family: "Geist";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("./static/geist.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Podkova";
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url("./static/podkova.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Iosevka Curly";
-  font-style: monospace;
-  font-display: swap;
-  src: url("./static/iosevka-curly.woff2") format("woff2");
-}
 
 main {
   font-family: var(--body-sans-font);

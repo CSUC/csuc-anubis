@@ -1,0 +1,15 @@
+bots:
+  - name: deny-all
+    user_agent_regex: ".*"
+    action: DENY
+
+dnsbl: false
+
+store:
+  backend: memory
+  parameters: {}
+
+thresholds:
+  - name: deny-everything
+    expression: weight >= 0
+    action: DENY
