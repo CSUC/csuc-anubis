@@ -43,7 +43,13 @@ bots:
     path_regex: ^/(server/)?oai(/.*)?$
     action: ALLOW
   - name: dspace-swordv2
-    path_regex: ^/server/swordv2(/.*)?$
+    path_regex: ^/(server/)?swordv2(/.*)?$
+    action: ALLOW
+  - name: dspace-sword-v1-root
+    path_regex: ^/(server/)?sword$
+    action: ALLOW
+  - name: dspace-sword-v1-subpaths
+    path_regex: ^/(server/)?sword/.+$
     action: ALLOW
   - name: dspace-signposting
     path_regex: ^/signposting(/.*)?$

@@ -30,9 +30,17 @@
   path_regex: ^/(server/)?oai(/.*)?$
   action: ALLOW
 
-# SWORD v2: clients d'ingestió sense JS
+# SWORD v2: clients d'ingestió sense JS (ruta per defecte sota /server; també /swordv2 si el proxy no prefixa)
 - name: dspace-swordv2
-  path_regex: ^/server/swordv2(/.*)?$
+  path_regex: ^/(server/)?swordv2(/.*)?$
+  action: ALLOW
+
+# SWORD v1 o path «sword» (no «swordv2»: cal barra després de sword o ruta exacta)
+- name: dspace-sword-v1-root
+  path_regex: ^/(server/)?sword$
+  action: ALLOW
+- name: dspace-sword-v1-subpaths
+  path_regex: ^/(server/)?sword/.+$
   action: ALLOW
 
 # Signposting FAIR (linksets, typed links)
