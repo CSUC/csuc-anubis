@@ -1,0 +1,73 @@
+# Rutes específiques DSpace 7 (Angular + REST + OAI + SWORD, etc.)
+# Consolidació d'allow-dspace-rest, allow-oai-pmh, dspace-swordv2,
+# dspace-signposting, dspace-sitemap i dspace-heavy-routes.
+# Polítiques: policies/dspace.yaml i data/botPolicies.yaml importen només aquest fitxer.
+
+# ─── ALLOW — backend i protocols (sense challenge) ───────────────────────────
+
+# REST API: XHR de l'Angular (SSR i navegador). Sense ALLOW, challenge HTML trenca la UI.
+- name: dspace-rest-api
+  path_regex: ^/server/api(/.*)?$
+  action: ALLOW
+
+# Spring WebJars (jquery, bootstrap): pàgina HTML OAI-PMH enllaça ../webjars/... → /server/webjars/...
+# Sense ALLOW, el navegador rep HTML de challenge en comptes de CSS/JS.
+- name: dspace-spring-webjars
+  path_regex: ^/server/webjars(/.*)?$
+  action: ALLOW
+
+# HAL browser a l'arrel de /server
+- name: dspace-hal-browser
+  path_regex: ^/server(/)?$
+  action: ALLOW
+
+# OAI-PMH: harvesters sense JS. DSpace 7: /server/oai; també /oai per redirects.
+- name: oai-pmh-endpoint
+  path_regex: ^/(server/)?oai(/.*)?$
+  action: ALLOW
+
+# SWORD v2: clients d'ingestió sense JS
+- name: dspace-swordv2
+  path_regex: ^/server/swordv2(/.*)?$
+  action: ALLOW
+
+# Signposting FAIR (linksets, typed links)
+- name: dspace-signposting
+  path_regex: ^/signposting(/.*)?$
+  action: ALLOW
+
+# Sitemap (frontend i backend)
+- name: dspace-sitemap
+  path_regex: ^/sitemap
+  action: ALLOW
+
+# ─── CHALLENGE — rutes pesades Angular (browse, search, facetes) ─────────────
+# Scrapers intensius generen massa URLs i col·lapsen el SSR.
+
+- name: dspace-browse
+  path_regex: ^/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-search
+  path_regex: ^/search
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-community-browse
+  path_regex: ^/communities/.*/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-collection-browse
+  path_regex: ^/collections/.*/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8

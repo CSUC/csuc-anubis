@@ -135,7 +135,7 @@ data/
 │   └── academic-bots.yaml        # Bots acadèmics permesos (CSUC)
 ├── common/
 │   ├── keep-internet-working.yaml
-│   └── allow-oai-pmh.yaml        # Exempció OAI-PMH (CSUC)
+│   └── dspace-routes.yaml        # Rutes DSpace 7 (ALLOW + CHALLENGE)
 └── meta/
     └── ai-block-aggressive.yaml  # Bloqueig de bots d'IA
 ```

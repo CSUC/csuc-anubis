@@ -1,5 +1,0 @@
-# SWORD v2: protocol d'ingestió de continguts.
-# Els clients SWORD no executen JavaScript; cal ALLOW.
-- name: dspace-swordv2
-  path_regex: ^/server/swordv2(/.*)?$
-  action: ALLOW

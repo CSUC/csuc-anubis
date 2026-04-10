@@ -60,5 +60,4 @@ d'Anubis (carpeta `data/` del codi font). Alguns útils:
 - `(data)/crawlers/_allow-good.yaml` — cercadors legítims (Google, Bing...)
 - `(data)/crawlers/academic-bots.yaml` — bots acadèmics
 - `(data)/common/keep-internet-working.yaml` — .well-known, favicon, robots.txt
-- `(data)/common/allow-dspace-rest.yaml` — REST API DSpace
-- `(data)/common/allow-oai-pmh.yaml` — OAI-PMH
+- `(data)/common/dspace-routes.yaml` — rutes DSpace 7 (REST, webjars, OAI, SWORD, sitemap, browse…)

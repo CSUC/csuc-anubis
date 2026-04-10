@@ -22,19 +22,10 @@ bots:
   - import: (data)/crawlers/academic-bots.yaml
 
   # ═══════════════════════════════════════════════════════════════════
-  # ALLOW — protocols i rutes DSpace 7
+  # ALLOW + CHALLENGE — rutes DSpace 7 (REST, webjars, OAI, SWORD, sitemap, browse…)
   # ═══════════════════════════════════════════════════════════════════
-  - import: (data)/common/allow-dspace-rest.yaml
-  - import: (data)/common/allow-oai-pmh.yaml
-  - import: (data)/common/dspace-swordv2.yaml
-  - import: (data)/common/dspace-signposting.yaml
-  - import: (data)/common/dspace-sitemap.yaml
+  - import: (data)/common/dspace-routes.yaml
   - import: (data)/common/keep-internet-working.yaml
-
-  # ═══════════════════════════════════════════════════════════════════
-  # CHALLENGE — rutes pesades de DSpace 7
-  # ═══════════════════════════════════════════════════════════════════
-  - import: (data)/common/dspace-heavy-routes.yaml
 
   # Firefox AI previews
   - import: (data)/clients/x-firefox-ai.yaml

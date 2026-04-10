@@ -42,27 +42,11 @@ bots:
   - import: (data)/crawlers/academic-bots.yaml
 
   # ═══════════════════════════════════════════════════════════════════
-  # ALLOW — protocols i rutes DSpace 7
+  # ALLOW + CHALLENGE — rutes DSpace 7 (consolidat)
   # ═══════════════════════════════════════════════════════════════════
-  # REST API (/server/api) — imprescindible perquè Angular funcioni
-  - import: (data)/common/allow-dspace-rest.yaml
-  # OAI-PMH (/server/oai i /oai) — recol·lecció de metadades
-  - import: (data)/common/allow-oai-pmh.yaml
-  # SWORD v2 (/server/swordv2) — ingestió de continguts
-  - import: (data)/common/dspace-swordv2.yaml
-  # Signposting (/signposting) — metadades FAIR
-  - import: (data)/common/dspace-signposting.yaml
-  # Sitemap — SEO
-  - import: (data)/common/dspace-sitemap.yaml
+  - import: (data)/common/dspace-routes.yaml
   # Rutes bàsiques d'internet (.well-known, favicon, robots.txt)
   - import: (data)/common/keep-internet-working.yaml
-
-  # ═══════════════════════════════════════════════════════════════════
-  # CHALLENGE — rutes pesades de DSpace 7 (browse, search, facetes)
-  # ═══════════════════════════════════════════════════════════════════
-  # Bots que rastreguin browse/search generen milions de pàgines
-  # (combinacions facetes × paginació) i col·lapsen el SSR.
-  - import: (data)/common/dspace-heavy-routes.yaml
 
   # ═══════════════════════════════════════════════════════════════════
   # CHALLENGE / WEIGH — altres clients i heurístiques
