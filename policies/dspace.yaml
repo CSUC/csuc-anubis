@@ -50,10 +50,10 @@ bots:
   - name: dspace-sitemap
     path_regex: ^/sitemap
     action: ALLOW
-  # Browse per autor: ús legítim obrir molts resultats en pestanyes; ^/browse els feia passar
-  # tots per PoW (pàgina «Making sure you're not a bot!»). ALLOW només aquest subcamí.
-  - name: dspace-browse-author-allow
-    path_regex: ^/browse/author(/.*)?$
+  # Browse author / type / subject: mateix ús legítim (pestanyes, navegació per facetes).
+  # ^/browse general segueix amb CHALLENGE per la resta de vistes.
+  - name: dspace-browse-facets-allow
+    path_regex: ^/browse/(author|type|subject)(/.*)?$
     action: ALLOW
   - name: dspace-browse
     path_regex: ^/browse
