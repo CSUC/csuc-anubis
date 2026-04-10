@@ -1,7 +1,11 @@
 # Rutes específiques DSpace 7 (Angular + REST + OAI + SWORD, etc.)
 # Consolidació d'allow-dspace-rest, allow-oai-pmh, dspace-swordv2,
 # dspace-signposting, dspace-sitemap i dspace-heavy-routes.
-# Polítiques: policies/dspace.yaml i data/botPolicies.yaml importen només aquest fitxer.
+#
+# Ús: importat des de data/botPolicies.yaml (embed a la imatge).
+# El mateix contingut (inline) és a policies/dspace.yaml per poder usar només
+# ANUBIS_POLICY_FILE=/etc/anubis/policies/dspace.yaml sense muntar més fitxers.
+# Si canvies regles, sincronitza ambdós fitxers.
 
 # ─── ALLOW — backend i protocols (sense challenge) ───────────────────────────
 

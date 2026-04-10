@@ -22,9 +22,59 @@ bots:
   - import: (data)/crawlers/academic-bots.yaml
 
   # ═══════════════════════════════════════════════════════════════════
-  # ALLOW + CHALLENGE — rutes DSpace 7 (REST, webjars, OAI, SWORD, sitemap, browse…)
+  # ALLOW + CHALLENGE — rutes DSpace 7 (inline: un sol fitxer per POLICY_FNAME)
   # ═══════════════════════════════════════════════════════════════════
-  - import: (data)/common/dspace-routes.yaml
+  # Aquest bloc està duplicat a data/common/dspace-routes.yaml (botPolicies embed).
+  # Si en modifiques una còpia, sincronitza l'altra.
+  #
+  # REST API: XHR de l'Angular (SSR i navegador).
+  - name: dspace-rest-api
+    path_regex: ^/server/api(/.*)?$
+    action: ALLOW
+  # Spring WebJars (OAI HTML → /server/webjars/...).
+  - name: dspace-spring-webjars
+    path_regex: ^/server/webjars(/.*)?$
+    action: ALLOW
+  - name: dspace-hal-browser
+    path_regex: ^/server(/)?$
+    action: ALLOW
+  - name: oai-pmh-endpoint
+    path_regex: ^/(server/)?oai(/.*)?$
+    action: ALLOW
+  - name: dspace-swordv2
+    path_regex: ^/server/swordv2(/.*)?$
+    action: ALLOW
+  - name: dspace-signposting
+    path_regex: ^/signposting(/.*)?$
+    action: ALLOW
+  - name: dspace-sitemap
+    path_regex: ^/sitemap
+    action: ALLOW
+  - name: dspace-browse
+    path_regex: ^/browse
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 8
+  - name: dspace-search
+    path_regex: ^/search
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 8
+  - name: dspace-community-browse
+    path_regex: ^/communities/.*/browse
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 8
+  - name: dspace-collection-browse
+    path_regex: ^/collections/.*/browse
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 8
+
   - import: (data)/common/keep-internet-working.yaml
 
   # Firefox AI previews
