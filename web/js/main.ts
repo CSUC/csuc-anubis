@@ -70,6 +70,12 @@ const loadTranslations = async (lang) => {
 // Després del challenge, cal passar a pass-challenge un redir vàlid.
 // Si PUBLIC_URL coincideix amb la pàgina actual, el codi original només llegia ?redir=;
 // a la primera visita a / no hi ha query → null → "parse null" al servidor.
+// També rebutgem el literal "null"/"undefined" (query corrupta o serialització JS).
+const isInvalidRedirParam = (s: string): boolean => {
+  const t = s.trim().toLowerCase();
+  return t === "" || t === "null" || t === "undefined";
+};
+
 const getRedirectUrl = (): string => {
   const publicUrl = j("anubis_public_url");
   const pathAndQuery =
@@ -80,7 +86,7 @@ const getRedirectUrl = (): string => {
   }
   if (publicUrl && window.location.href.startsWith(publicUrl)) {
     const fromQuery = new URLSearchParams(window.location.search).get("redir");
-    if (fromQuery != null && fromQuery !== "") {
+    if (fromQuery != null && !isInvalidRedirParam(fromQuery)) {
       return fromQuery;
     }
     return pathAndQuery;

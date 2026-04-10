@@ -442,12 +442,20 @@ func (s *Server) PassChallenge(w http.ResponseWriter, r *http.Request) {
 	lg := internal.GetRequestLogger(s.logger, r)
 	localizer := localization.GetLocalizer(r)
 
-	redir := r.FormValue("redir")
+	redir := strings.TrimSpace(r.FormValue("redir"))
+	// Literal "null"/"undefined" (query corrupta o client defectuós); buit: mateix tractament que ServeHTTPNext amb "/".
+	if redir == "" || strings.EqualFold(redir, "null") || strings.EqualFold(redir, "undefined") {
+		redir = "/"
+	}
+
 	redirURL, err := url.ParseRequestURI(redir)
 	if err != nil {
-		lg.Error("invalid redirect", "err", err)
-		s.respondWithStatus(w, r, localizer.T("invalid_redirect"), makeCode(err), http.StatusBadRequest)
-		return
+		redirURL, err = r.URL.Parse(redir)
+		if err != nil {
+			lg.Error("invalid redirect", "err", err)
+			s.respondWithStatus(w, r, localizer.T("invalid_redirect"), makeCode(err), http.StatusBadRequest)
+			return
+		}
 	}
 
 	switch redirURL.Scheme {
