@@ -40,6 +40,7 @@ bots:
   # Bots acadèmics: Google Scholar, CrossRef, Unpaywall, CORE,
   # Semantic Scholar, OpenAIRE, BASE, RECOLECTA, Dimensions
   - import: (data)/crawlers/academic-bots.yaml
+  - import: (data)/services/better-stack-uptime-eu.yaml
 
   # ═══════════════════════════════════════════════════════════════════
   # ALLOW + CHALLENGE — rutes DSpace 7 (consolidat)

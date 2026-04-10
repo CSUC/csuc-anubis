@@ -20,6 +20,7 @@ bots:
   - import: (data)/crawlers/_allow-good.yaml
   - import: (data)/common/allow-google-search-ipv4.yaml
   - import: (data)/crawlers/academic-bots.yaml
+  - import: (data)/services/better-stack-uptime-eu.yaml
 
   # ═══════════════════════════════════════════════════════════════════
   # ALLOW + CHALLENGE — rutes DSpace 7 (inline: un sol fitxer per POLICY_FNAME)
