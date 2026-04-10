@@ -47,6 +47,12 @@
 
 # ─── CHALLENGE — rutes pesades Angular (browse, search, facetes) ─────────────
 # Scrapers intensius generen massa URLs i col·lapsen el SSR.
+#
+# Browse per autor: ALLOW abans del ^/browse general (usuaris obren molts enllaços en pestanyes).
+
+- name: dspace-browse-author-allow
+  path_regex: ^/browse/author(/.*)?$
+  action: ALLOW
 
 - name: dspace-browse
   path_regex: ^/browse
