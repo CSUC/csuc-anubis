@@ -1,5 +1,17 @@
 # Política Anubis per a projectes DSpace 7 (Angular + REST API)
 # Ús: POLICY_FNAME=/etc/anubis/policies/dspace.yaml
+#
+# Efectivitat / decisions (ALLOW vs DENY vs CHALLENGE):
+# - Als logs JSON (p. ex. missatges amb context de petició), el camp anidat
+#   check_result.rule val "ALLOW", "DENY" o "CHALLENGE"; check_result.name indica la regla.
+# - Amb level info, molts ALLOW amb cookie vàlida no generen línia de log (només debug).
+#   Per traça completa per petició, posa level: debug (molt volum) o usa mètriques Prometheus
+#   anubis_policy_results{action="ALLOW|DENY|CHALLENGE",rule="..."} al endpoint /metrics.
+# - DENY explícit també apareix com a msg "explicit deny" (info).
+#
+# Logs a fitxer (opcional, imatge universal): no definir ruta fixa aquí.
+# Al desplegament, variable d'entorn LOG_FILE (flag --log-file) cap a un camí amb rotació;
+# si és buida, els logs van a stderr segons la política per defecte (stdio).
 
 bots:
   # ═══════════════════════════════════════════════════════════════════

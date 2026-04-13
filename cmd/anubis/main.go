@@ -65,6 +65,7 @@ var (
 	socketMode               = flag.String("socket-mode", "0770", "socket mode (permissions) for unix domain sockets.")
 	robotsTxt                = flag.Bool("serve-robots-txt", false, "serve a robots.txt file that disallows all robots")
 	policyFname              = flag.String("policy-fname", "", "full path to anubis policy document (defaults to a sensible built-in policy)")
+	logFile                  = flag.String("log-file", "", "if set, JSON logs go to this path with rotation (overrides policy logging sink); env LOG_FILE")
 	redirectDomains          = flag.String("redirect-domains", "", "list of domains separated by commas which anubis is allowed to redirect to. Leaving this unset allows any domain.")
 	slogLevel                = flag.String("slog-level", "INFO", "logging level (see https://pkg.go.dev/log/slog#hdr-Levels)")
 	stripBasePrefix          = flag.Bool("strip-base-prefix", false, "if true, strips the base prefix from requests forwarded to the target server")
@@ -344,6 +345,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("can't parse policy file: %v", err)
 	}
+	botPolicy.ApplyLogFileSink(policy, *logFile, *slogLevel)
 	lg = policy.Logger
 	lg.Debug("swapped to new logger")
 	slog.SetDefault(lg)

@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -245,4 +246,49 @@ func ParseConfig(ctx context.Context, fin io.Reader, fname string, defaultDiffic
 	result.DNSBL = c.DNSBL
 
 	return result, nil
+}
+
+// ApplyLogFileSink substitueix el sink de logging per escriptura a filename amb rotació.
+// Si filename és buit (després de trim), no fa res. El nivell efectiu és el de la política
+// si defineix logging.level; si no, cliSlogLevel (p. ex. flag --slog-level).
+// Els paràmetres de rotació es reutilitzen de la política quan ja usa sink file; si no, valors per defecte del paquet config.
+func ApplyLogFileSink(pc *ParsedConfig, filename string, cliSlogLevel string) {
+	filename = strings.TrimSpace(filename)
+	if filename == "" || pc == nil {
+		return
+	}
+
+	var zero config.LoggingFileConfig
+	params := *zero.Default()
+	if pc.orig != nil && pc.orig.Logging != nil && pc.orig.Logging.Sink == config.LogSinkFile && pc.orig.Logging.Parameters != nil {
+		p := pc.orig.Logging.Parameters
+		if p.MaxBytes > 0 {
+			params.MaxBytes = p.MaxBytes
+		}
+		if p.MaxBackups > 0 {
+			params.MaxBackups = p.MaxBackups
+		}
+		if p.MaxAge > 0 {
+			params.MaxAge = p.MaxAge
+		}
+		params.Compress = p.Compress
+		params.UseLocalTime = p.UseLocalTime
+	}
+	params.Filename = filename
+
+	out := &logrotate.Logger{
+		Filename:           params.Filename,
+		FilenameTimeFormat: time.RFC3339,
+		MaxBytes:           params.MaxBytes,
+		MaxAge:             params.MaxAge,
+		MaxBackups:         params.MaxBackups,
+		LocalTime:          params.UseLocalTime,
+		Compress:           params.Compress,
+	}
+
+	logLevel := cliSlogLevel
+	if pc.orig != nil && pc.orig.Logging != nil && pc.orig.Logging.Level != nil {
+		logLevel = pc.orig.Logging.Level.String()
+	}
+	pc.Logger = internal.InitSlog(logLevel, out)
 }
