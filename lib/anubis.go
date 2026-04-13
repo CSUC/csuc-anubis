@@ -78,6 +78,23 @@ type Server struct {
 	hs512Secret []byte
 }
 
+// logAnubisAudit emet una sola línia INFO amb msg "anubis_audit" i camps estables per a SIEM (p. ex. Splunk).
+// audit_decision: resultat de la política (ALLOW, DENY, CHALLENGE, ERROR, …).
+// audit_rule: identificador de la regla (p. ex. bot/dspace-rest-api).
+// audit_outcome: efecte final sobre la petició (proxy, deny, challenge, dnsbl_deny, error, og_bypass, benchmark).
+func (s *Server) logAnubisAudit(lg *slog.Logger, decision string, ruleName string, outcome string) {
+	lg.Info("anubis_audit",
+		"audit_decision", decision,
+		"audit_rule", ruleName,
+		"audit_outcome", outcome)
+}
+
+// challengePage mostra el challenge HTML i registra l'auditoria associada.
+func (s *Server) challengePage(w http.ResponseWriter, r *http.Request, lg *slog.Logger, cr policy.CheckResult, rule *policy.Bot, httpStatusOnly bool) {
+	s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "challenge")
+	s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+}
+
 func (s *Server) getTokenKeyfunc() jwt.Keyfunc {
 	// return ED25519 key if HS512 is not set
 	if len(s.hs512Secret) == 0 {
@@ -197,6 +214,7 @@ func (s *Server) maybeReverseProxy(w http.ResponseWriter, r *http.Request, httpS
 
 	if val, _ := s.store.Get(r.Context(), fmt.Sprintf("ogtags:allow:%s%s", r.Host, r.URL.String())); val != nil {
 		lg.Debug("serving opengraph tag asset")
+		s.logAnubisAudit(lg, "ALLOW", "ogtag-cache", "proxy")
 		s.ServeHTTPNext(w, r)
 		return
 	}
@@ -210,6 +228,7 @@ func (s *Server) maybeReverseProxy(w http.ResponseWriter, r *http.Request, httpS
 	cr, rule, err := s.check(r, lg)
 	if err != nil {
 		lg.Error("check failed", "err", err)
+		s.logAnubisAudit(lg, "ERROR", "", "error")
 		localizer := localization.GetLocalizer(r)
 		s.respondWithError(w, r, fmt.Sprintf("%s \"maybeReverseProxy\"", localizer.T("internal_server_error")), makeCode(err))
 		return
@@ -222,7 +241,7 @@ func (s *Server) maybeReverseProxy(w http.ResponseWriter, r *http.Request, httpS
 
 	ip := r.Header.Get("X-Real-Ip")
 
-	if s.handleDNSBL(w, r, ip, lg) {
+	if s.handleDNSBL(w, r, ip, lg, cr) {
 		return
 	}
 
@@ -234,21 +253,21 @@ func (s *Server) maybeReverseProxy(w http.ResponseWriter, r *http.Request, httpS
 	if err != nil {
 		lg.Debug("cookie not found", "path", r.URL.Path)
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
 	if err := ckie.Valid(); err != nil {
 		lg.Debug("cookie is invalid", "err", err)
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
 	if time.Now().After(ckie.Expires) && !ckie.Expires.IsZero() {
 		lg.Debug("cookie expired", "path", r.URL.Path)
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
@@ -257,7 +276,7 @@ func (s *Server) maybeReverseProxy(w http.ResponseWriter, r *http.Request, httpS
 	if err != nil || !token.Valid {
 		lg.Debug("invalid token", "path", r.URL.Path, "err", err)
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
@@ -265,7 +284,7 @@ func (s *Server) maybeReverseProxy(w http.ResponseWriter, r *http.Request, httpS
 	if !ok {
 		lg.Debug("invalid token claims type", "path", r.URL.Path)
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
@@ -273,24 +292,25 @@ func (s *Server) maybeReverseProxy(w http.ResponseWriter, r *http.Request, httpS
 	if !ok {
 		lg.Debug("policyRule claim is not a string")
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
 	if policyRule != rule.Hash() {
 		lg.Debug("user originally passed with a different rule, issuing new challenge", "old", policyRule, "new", rule.Name)
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
 	if s.opts.JWTRestrictionHeader != "" && claims["restriction"] != internal.SHA256sum(r.Header.Get(s.opts.JWTRestrictionHeader)) {
 		lg.Debug("JWT restriction header is invalid")
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
-		s.RenderIndex(w, r, cr, rule, httpStatusOnly)
+		s.challengePage(w, r, lg, cr, rule, httpStatusOnly)
 		return
 	}
 
+	s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "proxy")
 	r.Header.Add("X-Anubis-Status", "PASS")
 	s.ServeHTTPNext(w, r)
 }
@@ -307,12 +327,14 @@ func (s *Server) checkRules(w http.ResponseWriter, r *http.Request, cr policy.Ch
 	switch cr.Rule {
 	case config.RuleAllow:
 		lg.Debug("allowing traffic to origin (explicit)")
+		s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "proxy")
 		s.ServeHTTPNext(w, r)
 		return true
 	case config.RuleDeny:
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
 		lg.Info("explicit deny")
 		if rule == nil {
+			s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "error")
 			lg.Error("rule is nil, cannot calculate checksum")
 			s.respondWithError(w, r, fmt.Sprintf("%s \"maybeReverseProxy.RuleDeny\"", localizer.T("internal_server_error")), makeCode(ErrActualAnubisBug))
 			return true
@@ -320,24 +342,27 @@ func (s *Server) checkRules(w http.ResponseWriter, r *http.Request, cr policy.Ch
 		hash := rule.Hash()
 
 		lg.Debug("rule hash", "hash", hash)
+		s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "deny")
 		s.respondWithStatus(w, r, fmt.Sprintf("%s %s", localizer.T("access_denied"), hash), "", s.policy.StatusCodes.Deny)
 		return true
 	case config.RuleChallenge:
 		lg.Debug("challenge requested")
 	case config.RuleBenchmark:
 		lg.Debug("serving benchmark page")
+		s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "benchmark")
 		s.RenderBench(w, r)
 		return true
 	default:
 		s.ClearCookie(w, CookieOpts{Path: cookiePath, Host: r.Host})
 		lg.Error("CONFIG ERROR: unknown rule", "rule", cr.Rule)
+		s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "error")
 		s.respondWithError(w, r, fmt.Sprintf("%s \"maybeReverseProxy.Rules\"", localizer.T("internal_server_error")), makeCode(ErrActualAnubisBug))
 		return true
 	}
 	return false
 }
 
-func (s *Server) handleDNSBL(w http.ResponseWriter, r *http.Request, ip string, lg *slog.Logger) bool {
+func (s *Server) handleDNSBL(w http.ResponseWriter, r *http.Request, ip string, lg *slog.Logger, cr policy.CheckResult) bool {
 	db := &store.JSON[dnsbl.DroneBLResponse]{Underlying: s.store, Prefix: "dronebl:"}
 	if s.policy.DNSBL && ip != "" {
 		resp, err := db.Get(r.Context(), ip)
@@ -353,6 +378,7 @@ func (s *Server) handleDNSBL(w http.ResponseWriter, r *http.Request, ip string, 
 
 		if resp != dnsbl.AllGood {
 			lg.Info("DNSBL hit", "status", resp.String())
+			s.logAnubisAudit(lg, string(cr.Rule), cr.Name, "dnsbl_deny")
 			localizer := localization.GetLocalizer(r)
 			s.respondWithStatus(w, r, fmt.Sprintf("%s: %s, %s https://dronebl.org/lookup?ip=%s",
 				localizer.T("dronebl_entry"),
