@@ -22,9 +22,9 @@ bots:
   # ═══════════════════════════════════════════════════════════════════
   # ALLOW — cercadors legítims
   # ═══════════════════════════════════════════════════════════════════
+  - import: (data)/services/better-stack-uptime-eu.yaml
   - import: (data)/crawlers/_allow-good.yaml
   - import: (data)/common/allow-google-search-ipv4.yaml
-  - import: (data)/services/better-stack-uptime-eu.yaml
 
   # ═══════════════════════════════════════════════════════════════════
   # ALLOW — rutes Next.js (assets estàtics i API)

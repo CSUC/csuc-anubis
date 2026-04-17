@@ -31,6 +31,8 @@ bots:
   # ═══════════════════════════════════════════════════════════════════
   # ALLOW — cercadors legítims
   # ═══════════════════════════════════════════════════════════════════
+  # Probes Better Stack EU: primer dins d’ALLOW (ordre d’avaluació global de `bots:`).
+  - import: (data)/services/better-stack-uptime-eu.yaml
   # Google, Apple, Bing, DuckDuckGo, Qwant, Internet Archive, Kagi,
   # Marginalia, Mojeek
   - import: (data)/crawlers/_allow-good.yaml
@@ -40,7 +42,6 @@ bots:
   # Bots acadèmics: Google Scholar, CrossRef, Unpaywall, CORE,
   # Semantic Scholar, OpenAIRE, BASE, RECOLECTA, Dimensions
   - import: (data)/crawlers/academic-bots.yaml
-  - import: (data)/services/better-stack-uptime-eu.yaml
 
   # ═══════════════════════════════════════════════════════════════════
   # ALLOW + CHALLENGE — rutes DSpace 7 (consolidat)
