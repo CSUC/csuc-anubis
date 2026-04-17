@@ -11,9 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Fork CSUC / desplegaments: documentació a `policies/README.md` sobre Better Stack Uptime (EU),
-  `USE_REMOTE_ADDRESS` vs `X-Forwarded-For` per a `remote_addresses`; reordenació de la import
-  `(data)/services/better-stack-uptime-eu.yaml` i referències a les fonts oficials d’IPs al YAML del servei.
+- Fork CSUC / desplegaments: documentació a `policies/README.md` sobre Better Stack Uptime (UA vs IP,
+  `USE_REMOTE_ADDRESS` / `X-Forwarded-For`); reordenació de la import `(data)/services/better-stack-uptime-eu.yaml`.
+- Fork CSUC / desplegaments: regla `better-stack-uptime-eu` amb **ALLOW** CEL (UA Better Stack
+  només a `/` o `/home`, sense `remote_addresses`) quan la IP del probe no és fiable darrere del proxy.
 - Expose [pprof endpoints](https://pkg.go.dev/net/http/pprof) on the metrics listener to enable profiling Anubis in production.
 - fix: prevent nil pointer panic in challenge validation when threshold rules match during PassChallenge (#1463)
 - Instruct reverse proxies to not cache error pages.

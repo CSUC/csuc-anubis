@@ -63,31 +63,24 @@ d'Anubis (carpeta `data/` del codi font). Alguns útils:
 - `policies/dspace.yaml` — política DSpace 7 completa (rutes incloses inline per un sol `POLICY_FNAME`)
 - `(data)/common/dspace-routes.yaml` — mateixes rutes, importades per `botPolicies.yaml` (cal mantenir-lo alineat amb `dspace.yaml`)
 
-## Better Stack Uptime (regió EU) i `remote_addresses`
+## Better Stack Uptime
 
-El fitxer `(data)/services/better-stack-uptime-eu.yaml` allowlista les IPs del clúster **eu**
-segons la documentació i el JSON oficial de Better Stack (enllaços dins el propi YAML).
+El fitxer `(data)/services/better-stack-uptime-eu.yaml` defineix un **`ALLOW`** per monitors
+Better Stack amb una **expressió CEL** que exigeix alhora **portada** (`/` o `/home`) i el
+**User-Agent** documentat a la FAQ oficial. Així, un UA falsificat només afecta la portada,
+no `/server/api`, bitstreams, etc.
 
-### Per què veig HTTP 200 però el cos és el challenge d’Anubis?
+**Risc:** el User-Agent és falsificable; qui el copiï encara pot obtenir `ALLOW` sobre `/` o
+`/home`. Si cal més garantia, useu una **cabçera secreta** al check de Better Stack i una regla
+`headers_regex` (o torneu a `remote_addresses` quan `X-Real-Ip` sigui fiable).
 
-Anubis avalua les regles de `bots:` en ordre i **atura** en la primera coincidència amb acció
-`ALLOW`, `DENY` o `CHALLENGE`. La regla Better Stack porta `remote_addresses`; internament
-això comprova el valor de la capçalera **`X-Real-Ip`** de la petició que processa Anubis.
+### Alternativa per IP (`remote_addresses`)
 
-- Amb **`USE_REMOTE_ADDRESS=true`** (flag `--use-remote-address`), el middleware `RemoteXRealIP`
-  assigna `X-Real-Ip` des de l’adreça TCP del darrer salt (p. ex. Ingress, pod intern),
-  **després** de derivar-la del `X-Forwarded-For`. Si aquesta IP no és la del probe de Better Stack,
-  la regla d’allowlist **no coincideix** i la petició pot acabar en `CHALLENGE` (cos HTML del
-  challenge amb codi 200 si la política defineix `status_codes.CHALLENGE: 200`).
-
-- En desplegaments darrere d’un **proxy de confiança**, el patró habitual és **`USE_REMOTE_ADDRESS=false`**
-  (valor per defecte del binari) perquè `X-Forwarded-For` / capçaleres del edge omplen `X-Real-Ip`
-  amb el client real (el probe). Cal que el proxy que parla amb Anubis enviï una cadena XFF
-  coherent (o `X-Real-IP` ja resolta); si el vostre CDN usa una altra capçalera, Anubis admet
-  **`--custom-real-ip-header`** (equivalent env segons la imatge).
-
-- **`XFF_STRIP_PRIVATE`** (per defecte cert): treu segments privats de la cadena abans de
-  triar l’adreça; això és el desitjat quan la cadena reflecteix salts interns fins al client públic.
+Si en un entorn **`X-Real-Ip`** reflecteix el client real (p. ex. **`USE_REMOTE_ADDRESS=false`**
+i cadena **`X-Forwarded-For`** coherent des del F5/Ingress), podeu tornar a una regla basada en
+`remote_addresses` amb el JSON `https://uptime.betterstack.com/ips-by-cluster.json` (clau `"eu"`).
+Amb **`USE_REMOTE_ADDRESS=true`**, el middleware `RemoteXRealIP` sol deixar `X-Real-Ip` en la IP
+del darrer salt TCP i la allowlist per IP **no** coincideix amb el probe.
 
 ### Com verificar-ho als logs i mètriques
 
@@ -96,13 +89,9 @@ això comprova el valor de la capçalera **`X-Real-Ip`** de la petició que proc
 - Amb `level: debug` hi ha més traça per petició (més volum).
 - Endpoint **`/metrics`**: comptador `anubis_policy_results{action="ALLOW|CHALLENGE|...",rule="..."}`.
 
-### Manteniment de la llista d’IPs
-
-Better Stack indica que les IPs poden canviar sense preavís; recomana refrescar allowlists
-(per exemple amb cron) i preferir el **User-Agent** al firewall. Aquí es manté allowlist per IP
-alineada amb `https://uptime.betterstack.com/ips-by-cluster.json` (clau `"eu"`).
-
 ### Canvis recents (política)
 
 - **2026-04-17**: Reordenat la importació de Better Stack com a primer `ALLOW` a `dspace.yaml`,
-  `nextjs-generic.yaml` i `data/botPolicies.yaml`; comentaris i fonts al servei `better-stack-uptime-eu.yaml`.
+  `nextjs-generic.yaml` i `data/botPolicies.yaml`; documentació i fonts al servei `better-stack-uptime-eu.yaml`.
+- **2026-04-17 (tarda)**: `better-stack-uptime-eu` passa a **ALLOW per User-Agent** (sense
+  `remote_addresses`) per entorns on la IP client no arriba bé a Anubis.
