@@ -1,25 +1,22 @@
-# Better Stack / Better Uptime — monitors des de la regió EU (clúster «eu»).
+# Better Stack / Better Uptime — ALLOW només a la portada (redueix abús si es falseja el UA).
 #
-# Fonts oficials (revisió 2026-04-17; cal contrastar si els checks fallen després d’escalar):
-# - FAQ (taula per regió): https://betterstack.com/docs/uptime/frequently-asked-questions
-# - Llista llegible per màquina (JSON per clúster): https://uptime.betterstack.com/ips-by-cluster.json
-# - TXT pla: https://uptime.betterstack.com/ips.txt
+# Anubis no permet `user_agent_regex` i `path_regex` junts a la mateixa regla; es fa servir CEL
+# (`expression`) per exigir camí i User-Agent alhora.
 #
-# Better Stack recomana basar el firewall en el User-Agent; aquí només s’allowlisten IPs
-# per coherència amb el disseny actual. La coincidència de `remote_addresses` usa el
-# valor de la capçalera X-Real-Ip després dels middlewares d’Anubis (vegeu policies/README.md).
+# Camins permesos:
+# - `/` — portada habitual.
+# - `/home` — alguns desplegaments DSpace 7 / monitors que apunten explícitament a /home.
+# Si el monitor usa una altra URL, cal afegir el path aquí o canviar el check a Better Stack.
 #
-# User-Agent típic («Better Stack Better Uptime Bot …»): no s’incrusta a la regla per
-# reduir risc de falsos positius si el UA canvia.
+# UAs (FAQ Better Stack): «Better Stack Better Uptime Bot», «Better Uptime Bot» (monitors antics).
+#
+# Risc residual: qualsevol amb UA coincident obté ALLOW només sobre aquestes rutes (no API,
+# bitstreams, etc.). Per més garantia: cabçera secreta al monitor.
 - name: better-stack-uptime-eu
   action: ALLOW
-  remote_addresses: [
-    "91.98.38.26/32",
-    "91.99.189.210/32",
-    "162.55.165.86/32",
-    "168.119.246.194/32",
-    "2a01:4f8:c013:3a76::1/128",
-    "2a01:4f8:c014:24d5::1/128",
-    "2a01:4f8:c012:856d::1/128",
-    "2a01:4f8:c014:2649::1/128",
-  ]
+  expression:
+    all:
+      - path == "/" || path == "/home"
+      - >-
+        userAgent.contains("Better Stack Better Uptime Bot") ||
+        userAgent.contains("Better Uptime Bot")
