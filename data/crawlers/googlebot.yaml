@@ -1,5 +1,6 @@
 - name: googlebot
-  user_agent_regex: \+http\://www\.google\.com/bot\.html
+  # Inclou Google-InspectionTool (Search Console / «Test d'URL»); mateixa llista d'IPs publicada per Google.
+  user_agent_regex: (\+http\://www\.google\.com/bot\.html|Google-InspectionTool)
   action: ALLOW
   # https://developers.google.com/static/search/apis/ipranges/googlebot.json
   remote_addresses:
