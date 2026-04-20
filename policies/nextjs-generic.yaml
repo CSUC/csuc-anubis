@@ -25,6 +25,8 @@ bots:
   - import: (data)/services/better-stack-uptime-eu.yaml
   - import: (data)/crawlers/_allow-good.yaml
   - import: (data)/common/allow-google-search-ipv4.yaml
+  - import: (data)/common/allow-google-site-verification.yaml
+  - import: (data)/common/allow-googlebot-xff-fcrdns.yaml
 
   # ═══════════════════════════════════════════════════════════════════
   # ALLOW — rutes Next.js (assets estàtics i API)

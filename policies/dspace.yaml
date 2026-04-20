@@ -34,6 +34,9 @@ bots:
   - import: (data)/services/better-stack-uptime-eu.yaml
   - import: (data)/crawlers/_allow-good.yaml
   - import: (data)/common/allow-google-search-ipv4.yaml
+  # Search Console (fitxer google*.html) i Googlebot quan la IP client només arriba per X-Forwarded-For
+  - import: (data)/common/allow-google-site-verification.yaml
+  - import: (data)/common/allow-googlebot-xff-fcrdns.yaml
   - import: (data)/crawlers/academic-bots.yaml
 
   # ═══════════════════════════════════════════════════════════════════

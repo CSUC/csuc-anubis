@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fork CSUC / desplegaments: ALLOW per verificació Search Console (`/google*.html`, UA
+  `Google-Site-Verification`) i Googlebot quan la IP client arriba només per `X-Forwarded-For`
+  (FCrDNS sobre el primer hop); imports a `policies/dspace.yaml` i `data/botPolicies.yaml`.
 - Fork CSUC / desplegaments: documentació a `policies/README.md` sobre Better Stack Uptime (UA vs IP,
   `USE_REMOTE_ADDRESS` / `X-Forwarded-For`); reordenació de la import `(data)/services/better-stack-uptime-eu.yaml`.
 - Fork CSUC / desplegaments: regla `better-stack-uptime-eu` amb **ALLOW** CEL (UA Better Stack

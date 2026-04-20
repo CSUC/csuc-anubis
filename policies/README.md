@@ -60,6 +60,8 @@ d'Anubis (carpeta `data/` del codi font). Alguns útils:
 - `(data)/crawlers/_allow-good.yaml` — cercadors legítims (Google, Bing...)
 - `(data)/crawlers/academic-bots.yaml` — bots acadèmics
 - `(data)/common/keep-internet-working.yaml` — .well-known, favicon, robots.txt
+- `(data)/common/allow-google-site-verification.yaml` — fitxer HTML de verificació Google Search Console (`/google*.html`)
+- `(data)/common/allow-googlebot-xff-fcrdns.yaml` — Googlebot quan la IP del rastrejador només és fiable a `X-Forwarded-For` (FCrDNS)
 - `policies/dspace.yaml` — política DSpace 7 completa (rutes incloses inline per un sol `POLICY_FNAME`)
 - `(data)/common/dspace-routes.yaml` — mateixes rutes, importades per `botPolicies.yaml` (cal mantenir-lo alineat amb `dspace.yaml`)
 
@@ -89,8 +91,20 @@ del darrer salt TCP i la allowlist per IP **no** coincideix amb el probe.
 - Amb `level: debug` hi ha més traça per petició (més volum).
 - Endpoint **`/metrics`**: comptador `anubis_policy_results{action="ALLOW|CHALLENGE|...",rule="..."}`.
 
+## Google Search Console i Googlebot darrere de proxy
+
+- **Verificació per fitxer HTML**: el client `Google-Site-Verification/1.0` no resol challenges;
+  la regla importada `allow-google-site-verification.yaml` fa **`ALLOW`** a `GET`/`HEAD` sobre
+  `/google<token>.html` quan l’UA coincideix.
+- **Indexació (Googlebot)**: la regla `googlebot.yaml` exigeix UA **i** que `X-Real-Ip` sigui dins
+  els rangs oficials; amb `USE_REMOTE_ADDRESS=true` sovint falla. `allow-googlebot-xff-fcrdns.yaml`
+  aplica **FCrDNS** sobre el **primer** valor de `X-Forwarded-For` (recomanat per Google per
+  verificar Googlebot). Si XFF és buit o manipulat, la regla no concedeix `ALLOW`.
+
 ### Canvis recents (política)
 
+- **2026-04-20**: Imports `allow-google-site-verification.yaml` i `allow-googlebot-xff-fcrdns.yaml`
+  a `dspace.yaml` i `data/botPolicies.yaml`.
 - **2026-04-17**: Reordenat la importació de Better Stack com a primer `ALLOW` a `dspace.yaml`,
   `nextjs-generic.yaml` i `data/botPolicies.yaml`; documentació i fonts al servei `better-stack-uptime-eu.yaml`.
 - **2026-04-17 (tarda)**: `better-stack-uptime-eu` passa a **ALLOW per User-Agent** (sense

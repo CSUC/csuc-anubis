@@ -38,6 +38,8 @@ bots:
   - import: (data)/crawlers/_allow-good.yaml
   # IPv4 de rastreo Google: ALLOW per IP (sense exigir el UA de googlebot.yaml)
   - import: (data)/common/allow-google-search-ipv4.yaml
+  - import: (data)/common/allow-google-site-verification.yaml
+  - import: (data)/common/allow-googlebot-xff-fcrdns.yaml
 
   # Bots acadèmics: Google Scholar, CrossRef, Unpaywall, CORE,
   # Semantic Scholar, OpenAIRE, BASE, RECOLECTA, Dimensions

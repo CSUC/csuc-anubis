@@ -1,0 +1,11 @@
+# Verificació de propietat (Google Search Console) mitjançant fitxer HTML a l'arrel.
+# El client «Google-Site-Verification/1.0» no executa challenges JS/PoW; cal ALLOW explícit.
+# Documentació Google: fitxer /google<token>.html (token hex, minúscules habitualment).
+#
+# Anubis no permet `path_regex` i `user_agent_regex` a la mateixa regla; s'usa CEL.
+- name: google-site-verification-html
+  action: ALLOW
+  expression:
+    all:
+      - path.matches("^/google[0-9a-fA-F]+\\.html$")
+      - userAgent.contains("Google-Site-Verification")
