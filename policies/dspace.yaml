@@ -71,8 +71,10 @@ bots:
   - name: dspace-signposting
     path_regex: ^/signposting(/.*)?$
     action: ALLOW
+  # Inclou /server/sitemaps/... (API de sitemaps DSpace 7); sense ALLOW el navegador fa
+  # GET /sitemap.xml (ALLOW) i després /server/sitemaps/sitemap.xml (CHALLENGE) → bucle de challenge.
   - name: dspace-sitemap
-    path_regex: ^/sitemap
+    path_regex: ^(/sitemap.*|/server/sitemaps(/.*)?)$
     action: ALLOW
   # Browse author / type / subject: mateix ús legítim (pestanyes, navegació per facetes).
   # ^/browse general segueix amb CHALLENGE per la resta de vistes.
