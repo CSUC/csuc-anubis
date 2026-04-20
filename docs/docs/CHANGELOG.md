@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fork CSUC / desplegaments: regla `dspace-sitemap` inclou `/server/sitemaps/...` (DSpace 7) per
+  evitar challenge en cadena després de `/sitemap.xml` (sync `dspace.yaml` / `dspace-routes.yaml`).
 - Fork CSUC / desplegaments: ALLOW per verificació Search Console (`/google*.html`, UA
   `Google-Site-Verification`) i Googlebot quan la IP client arriba només per `X-Forwarded-For`
   (FCrDNS sobre el primer hop); imports a `policies/dspace.yaml` i `data/botPolicies.yaml`.
