@@ -1,12 +1,12 @@
-# Googlebot i Google-InspectionTool (Search Console) quan «X-Real-Ip» és la IP interna
-# del proxy (p. ex. USE_REMOTE_ADDRESS=true) però «X-Forwarded-For» encara porta la IP
-# del rastrejador: validació FCrDNS sobre el primer hop de XFF (com recomana Google).
+# Googlebot, Google-InspectionTool (Search Console), Googlebot-Image / GoogleOther-Image (favicons i imatges)
+# quan «X-Real-Ip» és la IP interna del proxy (p. ex. USE_REMOTE_ADDRESS=true) però «X-Forwarded-For»
+# encara porta la IP del rastrejador: validació FCrDNS sobre el primer hop de XFF (com recomana Google).
 #
-# InspectionTool no porta «www.google.com/bot.html» a l'UA; el PTR pot acabar en
-# googlebot.com, google.com o googleusercontent.com (documentació de verificació de Google).
+# InspectionTool i GoogleOther-Image no porten «www.google.com/bot.html» a l'UA; Googlebot-Image/1.0 tampoc.
+# El PTR pot acabar en googlebot.com, google.com o googleusercontent.com (documentació de verificació de Google).
 #
 # Complementa (data)/crawlers/googlebot.yaml sense obrir ALLOW només per User-Agent.
 - name: googlebot-fcrdns-client-ip-from-x-forwarded-for
   action: ALLOW
   expression: >-
-    (userAgent.contains("www.google.com/bot.html") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$")) || (userAgent.contains("Google-InspectionTool") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "\\.(googlebot\\.com|google\\.com|googleusercontent\\.com)$"))
+    (userAgent.contains("www.google.com/bot.html") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$")) || (userAgent.contains("Google-InspectionTool") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "\\.(googlebot\\.com|google\\.com|googleusercontent\\.com)$")) || (userAgent.contains("Googlebot-Image") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$")) || (userAgent.contains("GoogleOther-Image") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "\\.(googlebot\\.com|google\\.com|googleusercontent\\.com)$")) || (userAgent.contains("Google Favicon") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$"))

@@ -1,6 +1,7 @@
 - name: googlebot
-  # Inclou Google-InspectionTool (Search Console / «Test d'URL»); mateixa llista d'IPs publicada per Google.
-  user_agent_regex: (\+http\://www\.google\.com/bot\.html|Google-InspectionTool)
+  # Inclou Google-InspectionTool (Search Console), Googlebot-Image / GoogleOther-Image (imatges i favicons a Search)
+  # i el UA històric «Google Favicon»; mateixa llista d'IPs publicada per Google.
+  user_agent_regex: (\+http\://www\.google\.com/bot\.html|Google-InspectionTool|Googlebot-Image|GoogleOther-Image|Google\s+Favicon)
   action: ALLOW
   # https://developers.google.com/static/search/apis/ipranges/googlebot.json
   remote_addresses:
