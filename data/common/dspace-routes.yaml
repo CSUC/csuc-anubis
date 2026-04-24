@@ -1,91 +1,12 @@
-# Rutes específiques DSpace 7 (Angular + REST + OAI + SWORD, etc.)
-# Consolidació d'allow-dspace-rest, allow-oai-pmh, dspace-swordv2,
-# dspace-signposting, dspace-sitemap i dspace-heavy-routes.
+# DSpace 6 + 7 — agregador de rutes (ordre d'avaluació crític).
 #
-# Ús: importat des de data/botPolicies.yaml (embed a la imatge).
-# El mateix contingut (inline) és a policies/dspace.yaml per poder usar només
-# ANUBIS_POLICY_FILE=/etc/anubis/policies/dspace.yaml sense muntar més fitxers.
-# Si canvies regles, sincronitza ambdós fitxers.
-
-# ─── ALLOW — backend i protocols (sense challenge) ───────────────────────────
-
-# REST API: XHR de l'Angular (SSR i navegador). Sense ALLOW, challenge HTML trenca la UI.
-- name: dspace-rest-api
-  path_regex: ^/server/api(/.*)?$
-  action: ALLOW
-
-# Spring WebJars (jquery, bootstrap): pàgina HTML OAI-PMH enllaça ../webjars/... → /server/webjars/...
-# Sense ALLOW, el navegador rep HTML de challenge en comptes de CSS/JS.
-- name: dspace-spring-webjars
-  path_regex: ^/server/webjars(/.*)?$
-  action: ALLOW
-
-# HAL browser a l'arrel de /server
-- name: dspace-hal-browser
-  path_regex: ^/server(/)?$
-  action: ALLOW
-
-# OAI-PMH: harvesters sense JS. DSpace 7: /server/oai; també /oai per redirects.
-- name: oai-pmh-endpoint
-  path_regex: ^/(server/)?oai(/.*)?$
-  action: ALLOW
-
-# SWORD v2: clients d'ingestió sense JS (ruta per defecte sota /server; també /swordv2 si el proxy no prefixa)
-- name: dspace-swordv2
-  path_regex: ^/(server/)?swordv2(/.*)?$
-  action: ALLOW
-
-# SWORD v1 o path «sword» (no «swordv2»: cal barra després de sword o ruta exacta)
-- name: dspace-sword-v1-root
-  path_regex: ^/(server/)?sword$
-  action: ALLOW
-- name: dspace-sword-v1-subpaths
-  path_regex: ^/(server/)?sword/.+$
-  action: ALLOW
-
-# Signposting FAIR (linksets, typed links)
-- name: dspace-signposting
-  path_regex: ^/signposting(/.*)?$
-  action: ALLOW
-
-# Sitemap: URL pública /sitemap*.xml i API DSpace 7 sota /server/sitemaps/ (sync amb policies/dspace.yaml).
-- name: dspace-sitemap
-  path_regex: ^(/sitemap.*|/server/sitemaps(/.*)?)$
-  action: ALLOW
-
-# ─── CHALLENGE — rutes pesades Angular (browse, search, facetes) ─────────────
-# Scrapers intensius generen massa URLs i col·lapsen el SSR.
+# 1) d7-api: REST, OAI, SWORD, sitemap i browse UI de D7 (incloent /browse/*).
+# 2) d6-legacy: /browse?type=…, XMLUI Discovery, JSPUI search (ALLOW abans dels CHALLENGE D7).
+# 3) d7-ui-challenge: CHALLENGE /search/… i browse sota communities/collections.
 #
-# Browse author, type, subject: ALLOW abans del ^/browse general (facetes habituals, moltes pestanyes).
+# Ús: importat des de data/botPolicies.yaml i policies/dspace.yaml.
+# Fragments: dspace-routes-d7-api.yaml, dspace-routes-d6-legacy.yaml, dspace-routes-d7-ui-challenge.yaml.
 
-- name: dspace-browse-facets-allow
-  path_regex: ^/browse/(author|type|subject)(/.*)?$
-  action: ALLOW
-
-- name: dspace-browse
-  path_regex: ^/browse
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
-
-- name: dspace-search
-  path_regex: ^/search
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
-
-- name: dspace-community-browse
-  path_regex: ^/communities/.*/browse
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
-
-- name: dspace-collection-browse
-  path_regex: ^/collections/.*/browse
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
+- import: (data)/common/dspace-routes-d7-api.yaml
+- import: (data)/common/dspace-routes-d6-legacy.yaml
+- import: (data)/common/dspace-routes-d7-ui-challenge.yaml

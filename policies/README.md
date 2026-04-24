@@ -9,7 +9,7 @@ mitjançant la variable d'entorn `POLICY_FNAME`.
 
 | Fitxer | Projecte objectiu | Característiques principals |
 |---|---|---|
-| `dspace.yaml` | DSpace 7 (Angular + REST API) | ALLOW /server/api, OAI-PMH, SWORD, Signposting; CHALLENGE rutes pesades (browse/search) |
+| `dspace.yaml` | DSpace 6 + 7 (XMLUI/JSPUI + Angular + REST) | Rutes modulars: `dspace-routes-d7-api.yaml`, `dspace-routes-d6-legacy.yaml`, `dspace-routes-d7-ui-challenge.yaml` (via `dspace-routes.yaml`) |
 | `nextjs-generic.yaml` | Next.js / SPA genèric | ALLOW /_next/*, /api/*; sense regles específiques DSpace |
 
 ## Com funciona
@@ -62,8 +62,9 @@ d'Anubis (carpeta `data/` del codi font). Alguns útils:
 - `(data)/common/keep-internet-working.yaml` — .well-known, favicon, robots.txt
 - `(data)/common/allow-google-site-verification.yaml` — fitxer HTML de verificació Google Search Console (`/google*.html`)
 - `(data)/common/allow-googlebot-xff-fcrdns.yaml` — Googlebot quan la IP del rastrejador només és fiable a `X-Forwarded-For` (FCrDNS)
-- `policies/dspace.yaml` — política DSpace 7 completa (rutes incloses inline per un sol `POLICY_FNAME`)
-- `(data)/common/dspace-routes.yaml` — mateixes rutes, importades per `botPolicies.yaml` (cal mantenir-lo alineat amb `dspace.yaml`)
+- `policies/dspace.yaml` — política DSpace 6+7; rutes via `- import: (data)/common/dspace-routes.yaml`
+- `(data)/common/dspace-routes.yaml` — agregador (ordre D7 API → D6 legacy → D7 UI challenge)
+- `(data)/common/dspace-routes-d7-api.yaml`, `dspace-routes-d6-legacy.yaml`, `dspace-routes-d7-ui-challenge.yaml` — fragments (no cal duplicar-los a `policies/dspace.yaml`)
 
 ## Better Stack Uptime
 

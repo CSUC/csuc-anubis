@@ -24,6 +24,20 @@ func TestDefaultPolicyMustParse(t *testing.T) {
 	}
 }
 
+func TestDspaceStandalonePolicyMustParse(t *testing.T) {
+	ctx := thothmock.WithMockThoth(t)
+
+	fin, err := os.Open(filepath.Join("..", "..", "policies", "dspace.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer fin.Close()
+
+	if _, err := ParseConfig(ctx, fin, "policies/dspace.yaml", anubis.DefaultDifficulty, "info"); err != nil {
+		t.Fatalf("can't parse policies/dspace.yaml: %v", err)
+	}
+}
+
 func TestGoodConfigs(t *testing.T) {
 
 	finfos, err := os.ReadDir("../config/testdata/good")

@@ -1,0 +1,28 @@
+# DSpace 6 — JSPUI + XMLUI (Discovery), browse amb query string.
+# Ordre: després de rutes API/UI ALLOW de D7 i abans dels CHALLENGE de D7.
+
+# /browse?type=… (path_regex no ve la query; JSPUI / enllaços legacy).
+- name: dspace-browse-query-facets-allow
+  action: ALLOW
+  expression:
+    all:
+      - path == "/browse"
+      - '"type" in query'
+      - 'query["type"] != ""'
+
+# XMLUI — aspect Discovery (sitemap.xmap): search-filter, discover, browse-discovery, recent-submissions.
+# També sota /handle/{prefix}/{suffix}/…
+- name: dspace-d6-xmlui-discovery
+  path_regex: >-
+    ^/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
+  action: ALLOW
+- name: dspace-d6-xmlui-discovery-handle
+  path_regex: >-
+    ^/handle/[^/]+/[^/]+/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
+  action: ALLOW
+
+# JSPUI — web.xml (simple-search, advanced-search, community-list, subject-search, open-search).
+- name: dspace-d6-jspui-public-search
+  path_regex: >-
+    ^/(simple-search|advanced-search|community-list|subject-search|open-search)(/.*)?$
+  action: ALLOW

@@ -305,3 +305,37 @@ func TestPathChecker_XOriginalURI(t *testing.T) {
 		})
 	}
 }
+
+// dspace-search policy (DSpace 7 Angular) must not match DSpace 6 XMLUI /search-filter.
+func TestPathChecker_DSpace7SearchPathVsSearchFilter(t *testing.T) {
+	const dspaceSearch = `^/search(/.*)?$`
+	pc, err := NewPathChecker(dspaceSearch)
+	if err != nil {
+		t.Fatalf("NewPathChecker: %v", err)
+	}
+	for _, tt := range []struct {
+		path string
+		want bool
+	}{
+		{"/search", true},
+		{"/search/", true},
+		{"/search/results", true},
+		{"/search-filter", false},
+		{"/search-filter?field=author", false},
+		{"/searchanything", false},
+	} {
+		t.Run(tt.path, func(t *testing.T) {
+			req, err := http.NewRequest(http.MethodGet, "http://example.com"+tt.path, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := pc.Check(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tt.want {
+				t.Errorf("Check(%q) = %v, want %v", tt.path, got, tt.want)
+			}
+		})
+	}
+}

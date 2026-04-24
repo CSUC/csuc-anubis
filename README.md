@@ -135,7 +135,10 @@ data/
 │   └── academic-bots.yaml        # Bots acadèmics permesos (CSUC)
 ├── common/
 │   ├── keep-internet-working.yaml
-│   └── dspace-routes.yaml        # Rutes DSpace (embed botPolicies; duplicat inline a policies/dspace.yaml)
+│   ├── dspace-routes.yaml         # Agregador DSpace 6+7 (importa els tres fitxers següents)
+│   ├── dspace-routes-d7-api.yaml
+│   ├── dspace-routes-d6-legacy.yaml
+│   └── dspace-routes-d7-ui-challenge.yaml
 └── meta/
     └── ai-block-aggressive.yaml  # Bloqueig de bots d'IA
 ```

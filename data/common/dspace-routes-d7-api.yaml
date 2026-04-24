@@ -1,0 +1,50 @@
+# DSpace 7 — API, protocols i facetes Angular per path (/browse/author|…).
+# Ordre: abans de dspace-routes-d6-legacy.yaml (browse amb query) i dspace-routes-d7-ui-challenge.yaml.
+
+# REST API: XHR de l'Angular (SSR i navegador). Sense ALLOW, challenge HTML trenca la UI.
+- name: dspace-rest-api
+  path_regex: ^/server/api(/.*)?$
+  action: ALLOW
+
+# Spring WebJars (jquery, bootstrap): pàgina HTML OAI-PMH enllaça ../webjars/... → /server/webjars/...
+- name: dspace-spring-webjars
+  path_regex: ^/server/webjars(/.*)?$
+  action: ALLOW
+
+# HAL browser a l'arrel de /server
+- name: dspace-hal-browser
+  path_regex: ^/server(/)?$
+  action: ALLOW
+
+# OAI-PMH: harvesters sense JS. DSpace 7: /server/oai; també /oai per redirects.
+- name: oai-pmh-endpoint
+  path_regex: ^/(server/)?oai(/.*)?$
+  action: ALLOW
+
+# SWORD v2
+- name: dspace-swordv2
+  path_regex: ^/(server/)?swordv2(/.*)?$
+  action: ALLOW
+
+# SWORD v1
+- name: dspace-sword-v1-root
+  path_regex: ^/(server/)?sword$
+  action: ALLOW
+- name: dspace-sword-v1-subpaths
+  path_regex: ^/(server/)?sword/.+$
+  action: ALLOW
+
+# Signposting FAIR (linksets, typed links)
+- name: dspace-signposting
+  path_regex: ^/signposting(/.*)?$
+  action: ALLOW
+
+# Sitemap: /sitemap*.xml i API DSpace 7 /server/sitemaps/…
+- name: dspace-sitemap
+  path_regex: ^(/sitemap.*|/server/sitemaps(/.*)?)$
+  action: ALLOW
+
+# DSpace 7 UI browse: permet /browse, /browse/title i qualsevol subruta/parametre.
+- name: dspace-browse-allow
+  path_regex: ^/browse(/.*)?$
+  action: ALLOW

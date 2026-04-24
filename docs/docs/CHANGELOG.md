@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fork CSUC / desplegaments: rutes DSpace repartides en `dspace-routes-d7-api.yaml`,
+  `dspace-routes-d6-legacy.yaml` i `dspace-routes-d7-ui-challenge.yaml`, importades per
+  `dspace-routes.yaml` (mateix ordre que abans); `policies/dspace.yaml` només importa l'agregador.
+- Fork CSUC / desplegaments: ALLOW DSpace 6 XMLUI Discovery (`/search-filter`, `/discover`,
+  `/browse-discovery`, `/recent-submissions` i equivalents sota `/handle/…/`) i JSPUI
+  (`/simple-search`, `/advanced-search`, `/community-list`, `/subject-search`, `/open-search`);
+  correcció `dspace-search` a `^/search(/.*)?$` per no tractar `/search-filter` com a Angular
+  (sync `dspace.yaml` / `dspace-routes.yaml`).
+- Fork CSUC / desplegaments: regla `dspace-browse-query-facets-allow` (ALLOW amb CEL) per
+  `/browse?type=…` amb `type` no buit (p. ex. `title`, `author`, `dateissued`; sync
+  `dspace.yaml` / `dspace-routes.yaml`).
 - Fork CSUC / desplegaments: regla `dspace-sitemap` inclou `/server/sitemaps/...` (DSpace 7) per
   evitar challenge en cadena després de `/sitemap.xml` (sync `dspace.yaml` / `dspace-routes.yaml`).
 - Fork CSUC / desplegaments: ALLOW per verificació Search Console (`/google*.html`, UA
