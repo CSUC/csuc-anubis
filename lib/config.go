@@ -151,9 +151,20 @@ func New(opts Options) (*Server, error) {
 		mux.Handle(prefix+pattern, handler)
 	}
 
+	noIndexHeaders := func(handler http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("X-Robots-Tag", "noindex, nofollow, noarchive")
+			handler.ServeHTTP(w, r)
+		})
+	}
+
 	// Ensure there's no double slash when concatenating BasePrefix and StaticPath
 	stripPrefix := strings.TrimSuffix(anubis.BasePrefix, "/") + anubis.StaticPath
-	registerWithPrefix(anubis.StaticPath, internal.UnchangingCache(internal.NoBrowsing(http.StripPrefix(stripPrefix, http.FileServerFS(web.Static)))), "")
+	registerWithPrefix(
+		anubis.StaticPath,
+		noIndexHeaders(internal.UnchangingCache(internal.NoBrowsing(http.StripPrefix(stripPrefix, http.FileServerFS(web.Static))))),
+		"",
+	)
 
 	if opts.ServeRobotsTXT {
 		registerWithPrefix("/robots.txt", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -165,20 +176,24 @@ func New(opts Options) (*Server, error) {
 	}
 
 	if opts.Policy.Impressum != nil {
-		registerWithPrefix(anubis.APIPrefix+"imprint", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			templ.Handler(
-				web.Base(opts.Policy.Impressum.Page.Title, opts.Policy.Impressum.Page, opts.Policy.Impressum, localization.GetLocalizer(r)),
-			).ServeHTTP(w, r)
-		}), "GET")
+		registerWithPrefix(
+			anubis.APIPrefix+"imprint",
+			noIndexHeaders(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				templ.Handler(
+					web.Base(opts.Policy.Impressum.Page.Title, opts.Policy.Impressum.Page, opts.Policy.Impressum, localization.GetLocalizer(r)),
+				).ServeHTTP(w, r)
+			})),
+			"GET",
+		)
 	}
 
-	registerWithPrefix(anubis.APIPrefix+"pass-challenge", http.HandlerFunc(result.PassChallenge), "GET")
-	registerWithPrefix(anubis.APIPrefix+"check", http.HandlerFunc(result.maybeReverseProxyHttpStatusOnly), "")
+	registerWithPrefix(anubis.APIPrefix+"pass-challenge", noIndexHeaders(http.HandlerFunc(result.PassChallenge)), "GET")
+	registerWithPrefix(anubis.APIPrefix+"check", noIndexHeaders(http.HandlerFunc(result.maybeReverseProxyHttpStatusOnly)), "")
 	registerWithPrefix("/", http.HandlerFunc(result.maybeReverseProxyOrPage), "")
 
 	mazeGen, err := naive.New(result.store, result.logger)
 	if err == nil {
-		registerWithPrefix(anubis.APIPrefix+"honeypot/{id}/{stage}", mazeGen, http.MethodGet)
+		registerWithPrefix(anubis.APIPrefix+"honeypot/{id}/{stage}", noIndexHeaders(mazeGen), http.MethodGet)
 
 		opts.Policy.Bots = append(
 			opts.Policy.Bots,
