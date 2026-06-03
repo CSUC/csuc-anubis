@@ -1,7 +1,7 @@
 # DSpace 6 + 7 — agregador de rutes (ordre d'avaluació crític).
 #
 # 1) d7-api: REST, OAI, SWORD, sitemap i browse UI de D7 (incloent /browse/*).
-# 2) d6-legacy: /browse?type=…, XMLUI Discovery, JSPUI search (ALLOW abans dels CHALLENGE D7).
+# 2) d6-legacy: /browse?type=… (ALLOW); XMLUI Discovery i JSPUI search (CHALLENGE, com D7 UI).
 # 3) d7-ui-challenge: CHALLENGE /search/… i browse sota communities/collections.
 #
 # Ús: importat des de data/botPolicies.yaml i policies/dspace.yaml.

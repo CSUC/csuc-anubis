@@ -43,7 +43,8 @@ bots:
   # ALLOW + CHALLENGE — rutes DSpace 6 + 7 (agregador + fragments a data/common/)
   # ═══════════════════════════════════════════════════════════════════
   # dspace-routes.yaml importa (ordre fix): dspace-routes-d7-api.yaml,
-  # dspace-routes-d6-legacy.yaml, dspace-routes-d7-ui-challenge.yaml.
+  # dspace-routes-d6-legacy.yaml (CHALLENGE discovery/JSPUI; bots acadèmics ALLOW abans),
+  # dspace-routes-d7-ui-challenge.yaml.
   - import: (data)/common/dspace-routes.yaml
 
   - import: (data)/common/keep-internet-working.yaml
