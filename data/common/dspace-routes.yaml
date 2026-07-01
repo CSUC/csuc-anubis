@@ -5,8 +5,10 @@
 # 3) d7-ui-challenge: CHALLENGE /search/… i browse sota communities/collections.
 #
 # Ús: importat des de data/botPolicies.yaml i policies/dspace.yaml.
-# Fragments: dspace-routes-d7-api.yaml, dspace-routes-d6-legacy.yaml, dspace-routes-d7-ui-challenge.yaml.
+# Fragments: dspace-static-allow.yaml, dspace-routes-d7-api.yaml,
+# dspace-routes-d6-legacy.yaml, dspace-routes-d7-ui-challenge.yaml.
 
+- import: (data)/common/dspace-static-allow.yaml
 - import: (data)/common/dspace-routes-d7-api.yaml
 - import: (data)/common/dspace-routes-d6-legacy.yaml
 - import: (data)/common/dspace-routes-d7-ui-challenge.yaml

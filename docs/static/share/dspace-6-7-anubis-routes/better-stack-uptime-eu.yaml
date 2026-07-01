@@ -1,0 +1,22 @@
+# Better Stack / Better Uptime — ALLOW on homepage only (limits abuse if the UA is spoofed).
+#
+# Anubis cannot combine user_agent_regex and path_regex on one rule; use CEL (expression)
+# to require path and User-Agent together.
+#
+# Allowed paths:
+# - `/` — usual homepage check.
+# - `/home` — some DSpace 7 deployments / monitors that target /home explicitly.
+# If your monitor uses another URL, add the path here or change the Better Stack check target.
+#
+# User-Agents (Better Stack FAQ): "Better Stack Better Uptime Bot", "Better Uptime Bot" (legacy).
+#
+# Residual risk: anyone with a matching UA gets ALLOW only on these paths (not API, bitstreams, etc.).
+# For stronger assurance: add a secret header on the monitor and match it with headers_regex.
+- name: better-stack-uptime-eu
+  action: ALLOW
+  expression:
+    all:
+      - path == "/" || path == "/home"
+      - >-
+        userAgent.contains("Better Stack Better Uptime Bot") ||
+        userAgent.contains("Better Uptime Bot")

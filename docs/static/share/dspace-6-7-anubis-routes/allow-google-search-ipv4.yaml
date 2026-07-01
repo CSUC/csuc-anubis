@@ -1,0 +1,8 @@
+# Google search crawler IPv4 ranges: ALLOW without PoW even when the User-Agent does not
+# match (data)/crawlers/googlebot.yaml (that rule requires UA + IP).
+# https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot
+- name: google-search-crawler-ipv4-no-challenge
+  remote_addresses:
+    - "66.249.64.0/20"
+    - "192.178.4.0/22"
+  action: ALLOW

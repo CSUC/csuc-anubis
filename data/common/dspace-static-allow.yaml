@@ -1,0 +1,22 @@
+# Estàtics públics DSpace — ALLOW sense PoW (abans de CHALLENGE per umbral o UI).
+# DSpace 6 XMLUI: /themes/, /image/, etc. DSpace 7: /assets/.
+
+- name: dspace-static-themes
+  path_regex: ^/themes(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-assets-d7
+  path_regex: ^/assets(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-image
+  path_regex: ^/image(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-javascript
+  path_regex: ^/javascript(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-style
+  path_regex: ^/style(/.*)?$
+  action: ALLOW

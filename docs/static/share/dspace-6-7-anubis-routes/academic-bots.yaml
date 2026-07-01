@@ -1,0 +1,46 @@
+# Legitimate academic bots that should reach DSpace repositories without proof-of-work challenges.
+
+# Google Scholar — academic indexing, critical for visibility
+- name: google-scholar
+  user_agent_regex: Google-Scholar
+  action: ALLOW
+
+# CrossRef — publication cross-references
+- name: crossref
+  user_agent_regex: (?i:Crossref)
+  action: ALLOW
+
+# Unpaywall — open access discovery
+- name: unpaywall
+  user_agent_regex: (?i:Unpaywall)
+  action: ALLOW
+
+# CORE — open access aggregator
+- name: core-ac-uk
+  user_agent_regex: (?i:CORE)
+  action: ALLOW
+
+# Semantic Scholar (Allen Institute for AI)
+- name: semantic-scholar
+  user_agent_regex: (?i:SemanticScholar)
+  action: ALLOW
+
+# OpenAIRE — European open access infrastructure
+- name: openaire
+  user_agent_regex: (?i:OpenAIRE)
+  action: ALLOW
+
+# BASE (Bielefeld Academic Search Engine)
+- name: base-search
+  user_agent_regex: (?i:base-search\.net)
+  action: ALLOW
+
+# RECOLECTA / Rebiun (Spain)
+- name: recolecta
+  user_agent_regex: (?i:RECOLECTA|Rebiun)
+  action: ALLOW
+
+# Dimensions (Digital Science)
+- name: dimensions
+  user_agent_regex: (?i:Dimensions)
+  action: ALLOW

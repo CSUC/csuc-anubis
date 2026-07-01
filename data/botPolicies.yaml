@@ -46,7 +46,7 @@ bots:
   - import: (data)/crawlers/academic-bots.yaml
 
   # ═══════════════════════════════════════════════════════════════════
-  # ALLOW + CHALLENGE — rutes DSpace 7 (consolidat)
+  # ALLOW + CHALLENGE — rutes DSpace 6 + 7 (agregador + fragments a data/common/)
   # ═══════════════════════════════════════════════════════════════════
   - import: (data)/common/dspace-routes.yaml
   # Rutes bàsiques d'internet (.well-known, favicon, robots.txt)

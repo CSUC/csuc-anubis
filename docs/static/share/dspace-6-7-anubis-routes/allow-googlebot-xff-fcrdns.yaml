@@ -1,0 +1,12 @@
+# Googlebot, Google-InspectionTool (Search Console), Googlebot-Image / GoogleOther-Image (favicons)
+# when X-Real-Ip is the proxy internal address (e.g. USE_REMOTE_ADDRESS=true) but X-Forwarded-For
+# still carries the crawler IP: FCrDNS validation on the first XFF hop (as Google recommends).
+#
+# InspectionTool and GoogleOther-Image do not include www.google.com/bot.html in the UA.
+# PTR may end in googlebot.com, google.com, or googleusercontent.com (Google verification docs).
+#
+# Complements (data)/crawlers/googlebot.yaml without opening ALLOW on User-Agent alone.
+- name: googlebot-fcrdns-client-ip-from-x-forwarded-for
+  action: ALLOW
+  expression: >-
+    (userAgent.contains("www.google.com/bot.html") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$")) || (userAgent.contains("Google-InspectionTool") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "\\.(googlebot\\.com|google\\.com|googleusercontent\\.com)$")) || (userAgent.contains("Googlebot-Image") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$")) || (userAgent.contains("GoogleOther-Image") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "\\.(googlebot\\.com|google\\.com|googleusercontent\\.com)$")) || (userAgent.contains("Google Favicon") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$"))

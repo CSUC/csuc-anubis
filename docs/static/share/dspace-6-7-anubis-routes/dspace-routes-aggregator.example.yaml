@@ -1,0 +1,15 @@
+# Example aggregator — copy to your policy snippets directory and replace IMPORT_DIR
+# with the absolute path to the folder that contains the three fragment YAML files
+# (same directory as this file if you use absolute paths per line).
+#
+# Anubis resolves non-(data) imports with os.Open: use absolute paths unless you are sure
+# of the process working directory at startup.
+#
+# Order of imports must stay:
+#   1) dspace-routes-d7-api.yaml
+#   2) dspace-routes-d6-legacy.yaml
+#   3) dspace-routes-d7-ui-challenge.yaml
+
+- import: IMPORT_DIR/dspace-routes-d7-api.yaml
+- import: IMPORT_DIR/dspace-routes-d6-legacy.yaml
+- import: IMPORT_DIR/dspace-routes-d7-ui-challenge.yaml

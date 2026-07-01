@@ -1,0 +1,51 @@
+# DSpace 7 — REST API, protocol endpoints, and Angular browse-by-path (/browse/author, …).
+# Order: must load BEFORE dspace-routes-d6-legacy.yaml (D6 /browse?type=…) and
+# BEFORE dspace-routes-d7-ui-challenge.yaml (heavy UI paths).
+
+# REST API: XHR from Angular (SSR and browser). Without ALLOW, an HTML challenge breaks the UI.
+- name: dspace-rest-api
+  path_regex: ^/server/api(/.*)?$
+  action: ALLOW
+
+# Spring WebJars (jquery, bootstrap): OAI-PMH HTML page links ../webjars/... → /server/webjars/...
+- name: dspace-spring-webjars
+  path_regex: ^/server/webjars(/.*)?$
+  action: ALLOW
+
+# HAL browser at /server root
+- name: dspace-hal-browser
+  path_regex: ^/server(/)?$
+  action: ALLOW
+
+# OAI-PMH: harvesters without JavaScript. DSpace 7: /server/oai; also /oai for redirects.
+- name: oai-pmh-endpoint
+  path_regex: ^/(server/)?oai(/.*)?$
+  action: ALLOW
+
+# SWORD v2
+- name: dspace-swordv2
+  path_regex: ^/(server/)?swordv2(/.*)?$
+  action: ALLOW
+
+# SWORD v1
+- name: dspace-sword-v1-root
+  path_regex: ^/(server/)?sword$
+  action: ALLOW
+- name: dspace-sword-v1-subpaths
+  path_regex: ^/(server/)?sword/.+$
+  action: ALLOW
+
+# Signposting FAIR (linksets, typed links)
+- name: dspace-signposting
+  path_regex: ^/signposting(/.*)?$
+  action: ALLOW
+
+# Sitemap: /sitemap*.xml and DSpace 7 API /server/sitemaps/…
+- name: dspace-sitemap
+  path_regex: ^(/sitemap.*|/server/sitemaps(/.*)?)$
+  action: ALLOW
+
+# DSpace 7 UI browse: allow /browse, /browse/title and any subpath or extra segments.
+- name: dspace-browse-allow
+  path_regex: ^/browse(/.*)?$
+  action: ALLOW

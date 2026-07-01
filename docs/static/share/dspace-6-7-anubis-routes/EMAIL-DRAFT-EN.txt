@@ -1,0 +1,22 @@
+Subject: Anubis policy snippets for DSpace 6 & 7 (YAML + PDF + example metrics)
+
+Hi everyone,
+
+Following up on our conversation about running DSpace behind Anubis, I am sharing a small pack we use in production. It contains:
+
+• dspace-6-7-anubis-routes-handout.pdf — short guide (whitelist, DSpace routes, rule order, wiring).
+• dspace-whitelist-custom-combined.yaml — ALLOW rules for monitoring (Better Stack), Google Search Console / Googlebot behind a proxy, and academic indexers; you still need (data)/crawlers/_allow-good.yaml from Anubis for major search engines.
+• dspace-routes-combined.yaml — single import with all DSpace route rules in the correct order (simplest path).
+• dspace-routes-d7-api.yaml, dspace-routes-d6-legacy.yaml, dspace-routes-d7-ui-challenge.yaml — same rules split into three fragments if you prefer modular imports.
+• dspace-routes-aggregator.example.yaml — template for the three imports; replace IMPORT_DIR with the absolute path to the folder where you store the fragments.
+• anubis-traffic-dashboard-openaccess-uoc.png — example Kibana view (ALLOW / CHALLENGE / DENY over time) from our DSpace host openaccess.uoc.edu so you can see the kind of split we get at scale.
+
+The whitelist runs before DSpace routes (Better Stack on / and /home, then search crawlers, then our Google and academic ALLOW rules). Route rules ALLOW REST/OAI/SWORD/sitemaps and D6 discovery/search URLs, and CHALLENGE the heavier D7 Angular paths (/search/… and browse under communities/collections). Order matters: see the PDF first.
+
+These files are English-commented so you can diff them against your own policies. You still need your own DENY lists, (data)/crawlers/_allow-good.yaml, thresholds, and keep-internet-working if not already in your policy.
+
+If anything is unclear or you hit edge cases on JSPUI/XMLUI paths we have not listed, let me know and we can align.
+
+Best regards,
+[Your name]
+[Your role / institution]

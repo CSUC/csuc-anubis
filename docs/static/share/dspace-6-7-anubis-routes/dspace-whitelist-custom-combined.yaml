@@ -1,0 +1,68 @@
+# DSpace production ALLOW whitelist (custom rules) — English comments.
+# Merge order inside this file matches policies/dspace.yaml (ALLOW block, before DSpace routes).
+#
+# Does NOT include (data)/crawlers/_allow-good.yaml (Google, Bing, DuckDuckGo, Internet Archive, …).
+# Those live in the Anubis binary; import _allow-good.yaml from your policy if you use embedded (data)/.
+#
+# Usage in your main policy (inside bots:, after DENY rules, before DSpace route imports):
+#   - import: /etc/anubis/dspace-routes/dspace-whitelist-custom-combined.yaml
+
+# Better Stack EU monitoring (homepage /home only)
+- name: better-stack-uptime-eu
+  action: ALLOW
+  expression:
+    all:
+      - path == "/" || path == "/home"
+      - >-
+        userAgent.contains("Better Stack Better Uptime Bot") ||
+        userAgent.contains("Better Uptime Bot")
+
+# Google IPv4 crawl ranges (supplement to googlebot.yaml UA+IP rule)
+- name: google-search-crawler-ipv4-no-challenge
+  remote_addresses:
+    - "66.249.64.0/20"
+    - "192.178.4.0/22"
+  action: ALLOW
+
+# Search Console HTML verification file
+- name: google-site-verification-html
+  action: ALLOW
+  expression:
+    all:
+      - path.matches("^/google[0-9a-fA-F]+\\.html$")
+      - userAgent.contains("Google-Site-Verification")
+
+# Googlebot when client IP is only reliable in X-Forwarded-For (FCrDNS)
+- name: googlebot-fcrdns-client-ip-from-x-forwarded-for
+  action: ALLOW
+  expression: >-
+    (userAgent.contains("www.google.com/bot.html") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$")) || (userAgent.contains("Google-InspectionTool") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "\\.(googlebot\\.com|google\\.com|googleusercontent\\.com)$")) || (userAgent.contains("Googlebot-Image") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$")) || (userAgent.contains("GoogleOther-Image") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "\\.(googlebot\\.com|google\\.com|googleusercontent\\.com)$")) || (userAgent.contains("Google Favicon") && !missingHeader(headers, "X-Forwarded-For") && headers["X-Forwarded-For"].trim().split(",")[0].trim().size() > 0 && verifyFCrDNS(headers["X-Forwarded-For"].trim().split(",")[0].trim(), "googlebot\\.com$"))
+
+# Academic indexers and aggregators
+- name: google-scholar
+  user_agent_regex: Google-Scholar
+  action: ALLOW
+- name: crossref
+  user_agent_regex: (?i:Crossref)
+  action: ALLOW
+- name: unpaywall
+  user_agent_regex: (?i:Unpaywall)
+  action: ALLOW
+- name: core-ac-uk
+  user_agent_regex: (?i:CORE)
+  action: ALLOW
+- name: semantic-scholar
+  user_agent_regex: (?i:SemanticScholar)
+  action: ALLOW
+- name: openaire
+  user_agent_regex: (?i:OpenAIRE)
+  action: ALLOW
+- name: base-search
+  user_agent_regex: (?i:base-search\.net)
+  action: ALLOW
+- name: recolecta
+  user_agent_regex: (?i:RECOLECTA|Rebiun)
+  action: ALLOW
+- name: dimensions
+  user_agent_regex: (?i:Dimensions)
+  action: ALLOW

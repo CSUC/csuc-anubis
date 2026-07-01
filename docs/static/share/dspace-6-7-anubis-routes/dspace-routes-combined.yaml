@@ -1,0 +1,140 @@
+# DSpace 6 + 7 — single import file for Anubis bot policy (English comments).
+#
+# Merge order (do not reorder):
+#   0) Public static assets (/themes/, /assets/, …)
+#   1) D7 API, OAI, SWORD, sitemaps, Angular /browse/… by path
+#   2) D6 legacy: /rest/, /bitstream/, /browse?type=… (CEL), XMLUI Discovery, JSPUI search URLs
+#   3) D7 UI CHALLENGE: /search/…, browse under communities/collections
+#
+# Usage in your main policy YAML (inside `bots:`):
+#   - import: /absolute/path/to/dspace-routes-combined.yaml
+#
+# If you maintain a fork of Anubis with embedded `(data)/` policies, you can split this
+# file back into the four fragments and load them via an aggregator; see the user guide.
+
+# --- Public static assets (from dspace-static-allow.yaml) ---
+
+- name: dspace-static-themes
+  path_regex: ^/themes(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-assets-d7
+  path_regex: ^/assets(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-image
+  path_regex: ^/image(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-javascript
+  path_regex: ^/javascript(/.*)?$
+  action: ALLOW
+
+- name: dspace-static-style
+  path_regex: ^/style(/.*)?$
+  action: ALLOW
+
+# --- D7 API and protocols (from dspace-routes-d7-api.yaml) ---
+
+- name: dspace-rest-api
+  path_regex: ^/server/api(/.*)?$
+  action: ALLOW
+
+- name: dspace-spring-webjars
+  path_regex: ^/server/webjars(/.*)?$
+  action: ALLOW
+
+- name: dspace-hal-browser
+  path_regex: ^/server(/)?$
+  action: ALLOW
+
+- name: oai-pmh-endpoint
+  path_regex: ^/(server/)?oai(/.*)?$
+  action: ALLOW
+
+- name: dspace-swordv2
+  path_regex: ^/(server/)?swordv2(/.*)?$
+  action: ALLOW
+
+- name: dspace-sword-v1-root
+  path_regex: ^/(server/)?sword$
+  action: ALLOW
+- name: dspace-sword-v1-subpaths
+  path_regex: ^/(server/)?sword/.+$
+  action: ALLOW
+
+- name: dspace-signposting
+  path_regex: ^/signposting(/.*)?$
+  action: ALLOW
+
+- name: dspace-sitemap
+  path_regex: ^(/sitemap.*|/server/sitemaps(/.*)?)$
+  action: ALLOW
+
+- name: dspace-browse-allow
+  path_regex: ^/browse(/.*)?$
+  action: ALLOW
+
+# --- D6 legacy (from dspace-routes-d6-legacy.yaml) ---
+
+- name: dspace-d6-rest-api
+  path_regex: ^/rest(/.*)?$
+  action: ALLOW
+
+- name: dspace-bitstream
+  path_regex: ^/bitstream(/.*)?$
+  action: ALLOW
+
+- name: dspace-browse-query-facets-allow
+  action: ALLOW
+  expression:
+    all:
+      - path == "/browse"
+      - '"type" in query'
+      - 'query["type"] != ""'
+
+- name: dspace-d6-xmlui-discovery
+  path_regex: >-
+    ^/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+- name: dspace-d6-xmlui-discovery-handle
+  path_regex: >-
+    ^/handle/[^/]+/[^/]+/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-d6-jspui-public-search
+  path_regex: >-
+    ^/(simple-search|advanced-search|community-list|subject-search|open-search)(/.*)?$
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+# --- D7 UI CHALLENGE (from dspace-routes-d7-ui-challenge.yaml) ---
+
+- name: dspace-search
+  path_regex: ^/search(/.*)?$
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-community-browse
+  path_regex: ^/communities/.*/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8
+
+- name: dspace-collection-browse
+  path_regex: ^/collections/.*/browse
+  action: CHALLENGE
+  challenge:
+    algorithm: fast
+    difficulty: 8

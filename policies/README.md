@@ -63,8 +63,13 @@ d'Anubis (carpeta `data/` del codi font). Alguns útils:
 - `(data)/common/allow-google-site-verification.yaml` — fitxer HTML de verificació Google Search Console (`/google*.html`)
 - `(data)/common/allow-googlebot-xff-fcrdns.yaml` — Googlebot quan la IP del rastrejador només és fiable a `X-Forwarded-For` (FCrDNS)
 - `policies/dspace.yaml` — política DSpace 6+7; rutes via `- import: (data)/common/dspace-routes.yaml`
-- `(data)/common/dspace-routes.yaml` — agregador (ordre D7 API → D6 legacy → D7 UI challenge)
+- `(data)/common/dspace-routes.yaml` — agregador (static → D7 API → D6 legacy → D7 UI challenge)
+- `(data)/common/dspace-static-allow.yaml` — ALLOW `/themes/`, `/assets/`, etc. (inclòs a l'agregador)
 - `(data)/common/dspace-routes-d7-api.yaml`, `dspace-routes-d6-legacy.yaml`, `dspace-routes-d7-ui-challenge.yaml` — fragments (no cal duplicar-los a `policies/dspace.yaml`)
+
+**Desplegament sense recompilar el binari:** els imports `(data)/` llegeixen el YAML **embutit** al compilar.
+Per aplicar canvis nous a `data/common/` sense `go build`, importeu la ruta absoluta al disc
+(p. ex. `- import: /rpb/src/anubis/data/common/dspace-static-allow.yaml`) **abans** dels imports `(data)/`.
 
 ## Better Stack Uptime
 

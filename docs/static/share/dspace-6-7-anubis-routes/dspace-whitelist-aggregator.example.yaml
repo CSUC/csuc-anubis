@@ -1,0 +1,29 @@
+# Example ALLOW whitelist block for DSpace — import order from policies/dspace.yaml.
+#
+# Place these imports in bots: AFTER your DENY imports and BEFORE dspace-routes imports.
+# First match wins; Better Stack is first so uptime checks are not challenged on / or /home.
+#
+# Option A — Anubis with embedded (data)/ tree (official image or fork):
+- import: (data)/services/better-stack-uptime-eu.yaml
+- import: (data)/crawlers/_allow-good.yaml
+- import: (data)/common/allow-google-search-ipv4.yaml
+- import: (data)/common/allow-google-site-verification.yaml
+- import: (data)/common/allow-googlebot-xff-fcrdns.yaml
+- import: (data)/crawlers/academic-bots.yaml
+#
+# Option B — copy English files from this share folder and use absolute paths:
+# - import: IMPORT_DIR/better-stack-uptime-eu.yaml
+# - import: (data)/crawlers/_allow-good.yaml
+# - import: IMPORT_DIR/allow-google-search-ipv4.yaml
+# - import: IMPORT_DIR/allow-google-site-verification.yaml
+# - import: IMPORT_DIR/allow-googlebot-xff-fcrdns.yaml
+# - import: IMPORT_DIR/academic-bots.yaml
+#
+# Option C — single file for custom rules (still import _allow-good from (data)/):
+# - import: IMPORT_DIR/dspace-whitelist-custom-combined.yaml
+# - import: (data)/crawlers/_allow-good.yaml
+#
+# After whitelist, import DSpace routes, then typically:
+# - import: (data)/common/keep-internet-working.yaml
+# - import: (data)/clients/x-firefox-ai.yaml
+# - inline generic-browser WEIGH + thresholds (see policies/dspace.yaml)

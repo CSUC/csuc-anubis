@@ -1,0 +1,35 @@
+Subject: Anubis ALLOW whitelist for DSpace (YAML)
+
+Hi everyone,
+
+Following my earlier message about DSpace route rules, here is a short note on how we use the ALLOW whitelist in front of our repository — plus a zip with only those YAML snippets (English comments).
+
+We have also published our full Anubis configuration (policies, DSpace route fragments, and related data/) on GitHub so you can adapt it or reuse it as you see fit:
+
+    [GITHUB_REPO_URL]
+
+Anubis evaluates rules in order: the first match wins. We place explicit ALLOW rules for trusted crawlers and checks before any CHALLENGE rules on heavy UI paths, so Google, uptime monitors, and academic indexers are not asked for proof-of-work.
+
+Our import order inside bots: (after DENY rules for pathological bots and AI scrapers)
+
+1. Better Stack Uptime (EU) — ALLOW only on / and /home when the User-Agent matches Better Stack’s documented bot strings (CEL: path + UA). First in the ALLOW block so homepage checks are never challenged.
+
+2. (data)/crawlers/_allow-good.yaml — built into Anubis: Googlebot, Bingbot, DuckDuckBot, Internet Archive, Applebot, Qwant, Kagi, Marginalia, Mojeek, Common Crawl, Wikimedia Citoid, Yandex. Not in the zip; import from your Anubis install.
+
+3. allow-google-search-ipv4.yaml — extra IPv4 ranges for Google crawl traffic.
+
+4. allow-google-site-verification.yaml — Search Console file /google<token>.html.
+
+5. allow-googlebot-xff-fcrdns.yaml — Googlebot when the crawler IP is only reliable in X-Forwarded-For (FCrDNS on first hop). Important with USE_REMOTE_ADDRESS=true behind a reverse proxy.
+
+6. academic-bots.yaml — Google Scholar, Crossref, Unpaywall, CORE, Semantic Scholar, OpenAIRE, BASE, RECOLECTA/Rebiun, Dimensions.
+
+Attached: dspace-whitelist-share.zip — dspace-whitelist-custom-combined.yaml (all custom rules in one file) plus individual fragments and an aggregator example. You still need (data)/crawlers/_allow-good.yaml from Anubis alongside these files.
+
+Proxy notes from our setup: Better Stack uses UA+path (not IP allowlists) when the probe IP is not reliable; for Google, combine _allow-good, IPv4 supplement, site verification, and XFF/FCrDNS.
+
+Happy to compare notes if crawlers or uptime checks behave oddly after a policy change.
+
+Best regards,
+[Your name]
+[Your role / institution]

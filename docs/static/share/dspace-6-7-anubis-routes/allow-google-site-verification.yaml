@@ -1,0 +1,11 @@
+# Google Search Console ownership verification via HTML file at the site root.
+# Client "Google-Site-Verification/1.0" does not run JS/PoW challenges; explicit ALLOW is required.
+# Google docs: file /google<token>.html (token is usually lowercase hex).
+#
+# Anubis cannot combine path_regex and user_agent_regex on one rule; use CEL.
+- name: google-site-verification-html
+  action: ALLOW
+  expression:
+    all:
+      - path.matches("^/google[0-9a-fA-F]+\\.html$")
+      - userAgent.contains("Google-Site-Verification")

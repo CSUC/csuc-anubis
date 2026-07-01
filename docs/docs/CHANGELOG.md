@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add `dspace-static-allow.yaml` (ALLOW `/themes/`, `/assets/`, `/image/`, `/javascript/`, `/style/`)
+  and D6 `/rest/`, `/bitstream/` rules in `dspace-routes-d6-legacy.yaml`; import static rules first
+  in `dspace-routes.yaml` aggregator (sync share pack `dspace-routes-combined.yaml`).
+- Add English DSpace 6/7 Anubis route documentation (`docs/docs/user/dspace-6-7-anubis-routes.md`)
+  and a shareable YAML pack with English comments under
+  `docs/static/share/dspace-6-7-anubis-routes/` (combined + three fragments + aggregator example);
+  add example Kibana dashboard PNG for openaccess.uoc.edu in the same share directory and reference it from the user guide;
+  add handout Markdown/PDF (`dspace-6-7-anubis-routes-handout.*`), `EMAIL-DRAFT-EN.txt`, and `gen_handout_pdf.py` (ReportLab);
+  add English whitelist share YAML (`dspace-whitelist-custom-combined.yaml`, Google/Better Stack/academic fragments) and document ALLOW order in the user guide and handout.
 - Fork CSUC / desplegaments: rutes D6 XMLUI Discovery (`/search-filter`, `/discover`, etc.)
   i JSPUI search passen de **ALLOW** a **CHALLENGE** (fast, difficulty 8), com D7 UI;
   bots acadèmics no afectats (`academic-bots.yaml` s'avalua abans).
