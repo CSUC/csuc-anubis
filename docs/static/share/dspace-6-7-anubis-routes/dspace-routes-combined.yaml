@@ -34,6 +34,10 @@
   path_regex: ^/style(/.*)?$
   action: ALLOW
 
+- name: dspace-bitstream
+  path_regex: ^/bitstream(/.*)?$
+  action: ALLOW
+
 # --- D7 API and protocols (from dspace-routes-d7-api.yaml) ---
 
 - name: dspace-rest-api

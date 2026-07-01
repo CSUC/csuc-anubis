@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Add `dspace-static-allow.yaml` (ALLOW `/themes/`, `/assets/`, `/image/`, `/javascript/`, `/style/`)
+- Add `dspace-static-allow.yaml` (ALLOW `/themes/`, `/assets/`, `/image/`, `/javascript/`, `/style/`, `/bitstream/`)
   and D6 `/rest/`, `/bitstream/` rules in `dspace-routes-d6-legacy.yaml`; import static rules first
   in `dspace-routes.yaml` aggregator (sync share pack `dspace-routes-combined.yaml`).
 - Add English DSpace 6/7 Anubis route documentation (`docs/docs/user/dspace-6-7-anubis-routes.md`)

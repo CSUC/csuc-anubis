@@ -20,3 +20,8 @@
 - name: dspace-static-style
   path_regex: ^/style(/.*)?$
   action: ALLOW
+
+# Bitstreams públics (miniatures _th.jpg, PDFs, descàrregues).
+- name: dspace-bitstream
+  path_regex: ^/bitstream(/.*)?$
+  action: ALLOW
