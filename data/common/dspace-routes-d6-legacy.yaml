@@ -1,6 +1,10 @@
 # DSpace 6 — JSPUI + XMLUI (Discovery), browse amb query string.
 # Ordre: després de rutes API/UI ALLOW de D7 i abans dels CHALLENGE de D7 UI.
 # Bots acadèmics: ALLOW via academic-bots.yaml (avaluats abans d'aquest fragment).
+#
+# Discovery / JSPUI search (/discover, /simple-search, …): sense regla pròpia.
+# Cauen als umbrals (generic-browser WEIGH) perquè una cookie vàlida de la home
+# serveixi a tot el lloc; un CHALLENGE per ruta forçava un segon PoW (hash de regla).
 
 # REST API DSpace 6 (abans de DSpace 7 /server/api).
 - name: dspace-d6-rest-api
@@ -20,30 +24,3 @@
       - path == "/browse"
       - '"type" in query'
       - 'query["type"] != ""'
-
-# XMLUI — aspect Discovery (sitemap.xmap): search-filter, discover, browse-discovery, recent-submissions.
-# També sota /handle/{prefix}/{suffix}/…
-# CHALLENGE com a D7 UI: bots acadèmics (academic-bots.yaml) ja tenen ALLOW abans d'aquestes rutes.
-- name: dspace-d6-xmlui-discovery
-  path_regex: >-
-    ^/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
-- name: dspace-d6-xmlui-discovery-handle
-  path_regex: >-
-    ^/handle/[^/]+/[^/]+/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
-
-# JSPUI — web.xml (simple-search, advanced-search, community-list, subject-search, open-search).
-- name: dspace-d6-jspui-public-search
-  path_regex: >-
-    ^/(simple-search|advanced-search|community-list|subject-search|open-search)(/.*)?$
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8

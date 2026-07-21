@@ -109,9 +109,11 @@ del darrer salt TCP i la allowlist per IP **no** coincideix amb el probe.
 
 ### Canvis recents (política)
 
-- **2026-06-03**: Rutes D6 XMLUI Discovery i JSPUI search passen de ALLOW a **CHALLENGE**
-  (fast, difficulty 8), alineades amb D7 UI; bots acadèmics segueixen amb ALLOW via
-  `academic-bots.yaml` abans de l'avaluació de rutes.
+- **2026-07-21**: Es retiren els CHALLENGE per ruta a D6 Discovery/JSPUI
+  (`dspace-routes-d6-legacy.yaml`); aquestes URLs cauen als umbrals (`generic-browser`)
+  per evitar un segon PoW (la cookie JWT queda lligada al hash de la regla).
+- **2026-06-03** (històric): Rutes D6 XMLUI Discovery i JSPUI search van passar de ALLOW a
+  **CHALLENGE** (fast, difficulty 8); revertit el 2026-07-21 a favor dels umbrals.
 - **2026-04-20**: Imports `allow-google-site-verification.yaml` i `allow-googlebot-xff-fcrdns.yaml`
   a `dspace.yaml` i `data/botPolicies.yaml`.
 - **2026-04-17**: Reordenat la importació de Better Stack com a primer `ALLOW` a `dspace.yaml`,

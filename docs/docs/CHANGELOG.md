@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fork CSUC / desplegaments: remove path-specific **CHALLENGE** on D6 XMLUI Discovery and
+  JSPUI search (`dspace-routes-d6-legacy.yaml`); those URLs fall through to browser
+  thresholds so one JWT cookie works site-wide (avoids re-challenge when navigating
+  from `/` to `/discover`). Sync share pack fragments.
 - Add `dspace-static-allow.yaml` (ALLOW `/themes/`, `/assets/`, `/image/`, `/javascript/`, `/style/`, `/bitstream/`)
   and D6 `/rest/`, `/bitstream/` rules in `dspace-routes-d6-legacy.yaml`; import static rules first
   in `dspace-routes.yaml` aggregator (sync share pack `dspace-routes-combined.yaml`).
@@ -20,9 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   add example Kibana dashboard PNG for openaccess.uoc.edu in the same share directory and reference it from the user guide;
   add handout Markdown/PDF (`dspace-6-7-anubis-routes-handout.*`), `EMAIL-DRAFT-EN.txt`, and `gen_handout_pdf.py` (ReportLab);
   add English whitelist share YAML (`dspace-whitelist-custom-combined.yaml`, Google/Better Stack/academic fragments) and document ALLOW order in the user guide and handout.
-- Fork CSUC / desplegaments: rutes D6 XMLUI Discovery (`/search-filter`, `/discover`, etc.)
-  i JSPUI search passen de **ALLOW** a **CHALLENGE** (fast, difficulty 8), com D7 UI;
-  bots acadèmics no afectats (`academic-bots.yaml` s'avalua abans).
+- Fork CSUC / desplegaments (històric 2026-06-03): rutes D6 XMLUI Discovery (`/search-filter`, `/discover`, etc.)
+  i JSPUI search van passar de **ALLOW** a **CHALLENGE** (fast, difficulty 8); revertit el 2026-07-21
+  a favor dels umbrals (`generic-browser`).
 - Fork CSUC / desplegaments: rutes DSpace repartides en `dspace-routes-d7-api.yaml`,
   `dspace-routes-d6-legacy.yaml` i `dspace-routes-d7-ui-challenge.yaml`, importades per
   `dspace-routes.yaml` (mateix ordre que abans); `policies/dspace.yaml` només importa l'agregador.

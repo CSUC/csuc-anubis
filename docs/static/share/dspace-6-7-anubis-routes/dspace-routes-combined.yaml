@@ -97,28 +97,7 @@
       - '"type" in query'
       - 'query["type"] != ""'
 
-- name: dspace-d6-xmlui-discovery
-  path_regex: >-
-    ^/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
-- name: dspace-d6-xmlui-discovery-handle
-  path_regex: >-
-    ^/handle/[^/]+/[^/]+/(search-filter|discover|browse-discovery|recent-submissions)(/.*)?$
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
-
-- name: dspace-d6-jspui-public-search
-  path_regex: >-
-    ^/(simple-search|advanced-search|community-list|subject-search|open-search)(/.*)?$
-  action: CHALLENGE
-  challenge:
-    algorithm: fast
-    difficulty: 8
+# D6 Discovery / JSPUI search: no path CHALLENGE — fall through to thresholds.
 
 # --- D7 UI CHALLENGE (from dspace-routes-d7-ui-challenge.yaml) ---
 

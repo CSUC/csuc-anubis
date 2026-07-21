@@ -16,8 +16,8 @@ The behaviour matches the YAML under `data/common/dspace-routes*.yaml` in this f
 Anubis walks the `bots:` list in order. The **first matching rule wins**. For DSpace you must:
 
 1. **ALLOW** DSpace 7 `/server/api`, OAI, SWORD, sitemaps, and path-based `/browse/…` before anything that might challenge them.
-2. **ALLOW** DSpace 6-only paths (`/browse?type=…` via CEL, XMLUI Discovery, JSPUI search) **before** rules that match `/search…`, so `/search-filter` (D6) is not mistaken for `/search` (D7 Angular).
-3. **CHALLENGE** D7 UI routes (`^/search(/.*)?$`, browse under `/communities/…/browse` and `/collections/…/browse`) **after** those ALLOW rules.
+2. **Do not** put a path-specific CHALLENGE on D6 Discovery/JSPUI (`/discover`, `/search-filter`, …); leave them to browser **thresholds** so one cookie works site-wide. Keep D6 `/browse?type=…` ALLOW (CEL) **before** rules that match `/search…`, so `/search-filter` (D6) is not mistaken for `/search` (D7 Angular).
+3. **CHALLENGE** D7 UI routes (`^/search(/.*)?$`, browse under `/communities/…/browse` and `/collections/…/browse`) **after** those D6 ALLOW rules.
 
 If you change this order, you may break OAI harvesters, the Angular UI, or D6 Discovery.
 
@@ -33,12 +33,12 @@ If you change this order, you may break OAI harvesters, the Angular UI, or D6 Di
 | Sitemaps | `/sitemap*.xml`, `/server/sitemaps/…` | ALLOW |
 | D7 Angular browse (path) | `/browse`, `/browse/title`, … | ALLOW |
 | D6 JSPUI browse (query) | `/browse?type=title` (etc.) | ALLOW (CEL: `type` present and non-empty) |
-| D6 XMLUI Discovery | `/search-filter`, `/discover`, `/browse-discovery`, `/recent-submissions` (+ under `/handle/…/`) | ALLOW |
-| D6 JSPUI search | `/simple-search`, `/advanced-search`, `/community-list`, `/subject-search`, `/open-search` | ALLOW |
+| D6 XMLUI Discovery | `/search-filter`, `/discover`, `/browse-discovery`, `/recent-submissions` (+ under `/handle/…/`) | thresholds (no path rule) |
+| D6 JSPUI search | `/simple-search`, `/advanced-search`, `/community-list`, `/subject-search`, `/open-search` | thresholds (no path rule) |
 | D7 Angular search | `/search`, `/search/…` | CHALLENGE |
 | D7 browse in context | `/communities/…/browse`, `/collections/…/browse` | CHALLENGE |
 
-Challenge parameters in the pack use `algorithm: fast` and `difficulty: 8` for those UI routes (same as `policies/dspace.yaml` in this fork). Adjust if needed for your traffic.
+Challenge parameters for **D7** UI routes use `algorithm: fast` and `difficulty: 8`. D6 Discovery/JSPUI rely on browser thresholds (same cookie as the rest of the site).
 
 ## ALLOW whitelist (crawlers, Google, monitoring)
 
