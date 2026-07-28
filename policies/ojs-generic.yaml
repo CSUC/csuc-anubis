@@ -1,0 +1,95 @@
+# Política Anubis genèrica per a OJS (sense rutes DSpace).
+# Ús: POLICY_FNAME=/etc/anubis/ojs-generic.yaml
+#
+# Basada en el default upstream Techaro + bots acadèmics i OAI-PMH
+# (necessaris per a revistes indexades).
+
+bots:
+  # ═══════════════════════════════════════════════════════════════════
+  # DENY — bots patològics i scrapers agressius
+  # ═══════════════════════════════════════════════════════════════════
+  - import: (data)/bots/_deny-pathological.yaml
+  - import: (data)/bots/aggressive-brazilian-scrapers.yaml
+  - import: (data)/bots/seo-scrapers-aggressive.yaml
+
+  # ═══════════════════════════════════════════════════════════════════
+  # DENY — IA/LLM scrapers
+  # ═══════════════════════════════════════════════════════════════════
+  - import: (data)/meta/ai-block-aggressive.yaml
+
+  # ═══════════════════════════════════════════════════════════════════
+  # ALLOW — cercadors legítims
+  # ═══════════════════════════════════════════════════════════════════
+  - import: (data)/services/better-stack-uptime-eu.yaml
+  - import: (data)/crawlers/_allow-good.yaml
+  - import: (data)/common/allow-google-search-ipv4.yaml
+  - import: (data)/common/allow-google-site-verification.yaml
+  - import: (data)/common/allow-googlebot-xff-fcrdns.yaml
+
+  # Bots acadèmics: Google Scholar, CrossRef, Unpaywall, CORE, etc.
+  - import: (data)/crawlers/academic-bots.yaml
+
+  # OAI-PMH d'OJS (DOAJ, aggregadors, RECOLECTA, etc.)
+  - name: ojs-oai-pmh
+    path_regex: ^/index\.php(/[^/]+)?/oai(/.*)?$
+    action: ALLOW
+
+  # Assets estàtics d'OJS/PKP (evita challenge en CSS/JS/imatges)
+  - name: ojs-static-assets
+    path_regex: ^/(lib|plugins|public|styles|js|templates|fonts)(/.*)?$
+    action: ALLOW
+
+  # Rutes bàsiques d'internet
+  - import: (data)/common/keep-internet-working.yaml
+
+  # Firefox AI previews
+  - import: (data)/clients/x-firefox-ai.yaml
+
+  # Navegadors genèrics
+  - name: generic-browser
+    user_agent_regex: >-
+      Mozilla|Opera
+    action: WEIGH
+    weight:
+      adjust: 10
+
+dnsbl: false
+
+openGraph:
+  enabled: false
+
+status_codes:
+  CHALLENGE: 200
+  DENY: 200
+
+store:
+  backend: memory
+
+thresholds:
+  - name: minimal-suspicion
+    expression: weight <= 0
+    action: ALLOW
+  - name: mild-suspicion
+    expression:
+      all:
+        - weight > 0
+        - weight < 10
+    action: CHALLENGE
+    challenge:
+      algorithm: metarefresh
+      difficulty: 1
+  - name: moderate-suspicion
+    expression:
+      all:
+        - weight >= 10
+        - weight < 20
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 4
+  - name: extreme-suspicion
+    expression: weight >= 20
+    action: CHALLENGE
+    challenge:
+      algorithm: fast
+      difficulty: 6
