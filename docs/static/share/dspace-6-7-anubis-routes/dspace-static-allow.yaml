@@ -1,12 +1,9 @@
-# DSpace public static assets — ALLOW without PoW (before UI CHALLENGE or browser thresholds).
+# DSpace public static assets — ALLOW without PoW (before browser thresholds).
 # DSpace 6 XMLUI: /themes/, /image/, etc. DSpace 7: /assets/ and root Angular hashed bundles.
-
-# DSpace 7 home: without ALLOW, Mozilla hits WEIGH→threshold/moderate-suspicion.
-# Anubis auth cookies are bound to policyRule; a /search challenge cookie does not
-# cover / (PoW ping-pong across different rules).
-- name: dspace7-home
-  path_regex: ^/$
-  action: ALLOW
+#
+# Home `/` has NO ALLOW: Mozilla hits WEIGH→threshold/moderate-suspicion (difficulty 4).
+# A former dspace7-home ALLOW skipped PoW on D6/D7 homepages (e.g. Relat).
+# D7 UI paths (/search, …) also use thresholds so one JWT cookie works site-wide.
 
 - name: dspace-static-themes
   path_regex: ^/themes(/.*)?$

@@ -52,7 +52,7 @@ bots:
   # ═══════════════════════════════════════════════════════════════════
   # dspace-routes.yaml importa (ordre fix): dspace-static-allow.yaml,
   # dspace-routes-d7-api.yaml, dspace-routes-d6-legacy.yaml (ALLOW rest/bitstream/browse;
-  # Discovery/JSPUI caúen als umbrals), dspace-routes-d7-ui-challenge.yaml.
+  # Discovery/JSPUI, home `/` i D7 `/search` caúen als umbrals — una sola cookie).
   - import: (data)/common/dspace-routes.yaml
 
   - import: (data)/common/keep-internet-working.yaml

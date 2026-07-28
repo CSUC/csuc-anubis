@@ -9,7 +9,7 @@ mitjançant la variable d'entorn `POLICY_FNAME`.
 
 | Fitxer | Projecte objectiu | Característiques principals |
 |---|---|---|
-| `dspace.yaml` | DSpace 6 + 7 (XMLUI/JSPUI + Angular + REST) | Rutes modulars: `dspace-routes-d7-api.yaml`, `dspace-routes-d6-legacy.yaml`, `dspace-routes-d7-ui-challenge.yaml` (via `dspace-routes.yaml`) |
+| `dspace.yaml` | DSpace 6 + 7 (XMLUI/JSPUI + Angular + REST) | Rutes modulars: `dspace-routes-d7-api.yaml`, `dspace-routes-d6-legacy.yaml` (via `dspace-routes.yaml`) |
 | `nextjs-generic.yaml` | Next.js / SPA genèric | ALLOW /_next/*, /api/*; sense regles específiques DSpace |
 
 ## Com funciona
@@ -66,7 +66,7 @@ d'Anubis (carpeta `data/` del codi font). Alguns útils:
 - `policies/dspace.yaml` — política DSpace 6+7; rutes via `- import: (data)/common/dspace-routes.yaml`
 - `(data)/common/dspace-routes.yaml` — agregador (static → D7 API → D6 legacy → D7 UI challenge)
 - `(data)/common/dspace-static-allow.yaml` — ALLOW `/themes/`, `/assets/`, etc. (inclòs a l'agregador)
-- `(data)/common/dspace-routes-d7-api.yaml`, `dspace-routes-d6-legacy.yaml`, `dspace-routes-d7-ui-challenge.yaml` — fragments (no cal duplicar-los a `policies/dspace.yaml`)
+- `(data)/common/dspace-routes-d7-api.yaml`, `dspace-routes-d6-legacy.yaml` — fragments (no cal duplicar-los a `policies/dspace.yaml`)
 
 **Desplegament sense recompilar el binari:** els imports `(data)/` llegeixen el YAML **embutit** al compilar.
 Per aplicar canvis nous a `data/common/` sense `go build`, importeu la ruta absoluta al disc
@@ -110,6 +110,8 @@ del darrer salt TCP i la allowlist per IP **no** coincideix amb el probe.
 
 ### Canvis recents (política)
 
+- **2026-07-28**: Es retira `dspace7-home` (ALLOW `/`); la portada D6/D7 torna als umbrals.
+  Es elimina el fragment D7 UI challenge (`/search` també als umbrals) per una sola cookie.
 - **2026-07-28**: CHALLENGE de rutes D7 UI (`dspace-search`, browse community/collection) passa de
   difficulty **8** a **4** (alineat amb `DIFFICULTY` / `moderate-suspicion`).
 - **2026-07-28**: `deny-meta-facebook.yaml` (DENY AS32934) importat a `dspace.yaml` abans de

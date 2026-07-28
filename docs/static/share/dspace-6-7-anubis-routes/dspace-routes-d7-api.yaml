@@ -1,6 +1,6 @@
 # DSpace 7 — REST API, protocol endpoints, and Angular browse-by-path (/browse/author, …).
 # Order: must load BEFORE dspace-routes-d6-legacy.yaml (D6 /browse?type=…) and
-# BEFORE dspace-routes-d7-ui-challenge.yaml (heavy UI paths).
+# BEFORE dspace-routes-d6-legacy.yaml. Home `/` and `/search` use thresholds.
 
 # REST API: XHR from Angular (SSR and browser). Without ALLOW, an HTML challenge breaks the UI.
 - name: dspace-rest-api

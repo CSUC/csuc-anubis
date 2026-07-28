@@ -6,8 +6,8 @@ title: DSpace 6 and 7 route rules (Anubis)
 
 This guide is for **repository operators** who run [DSpace](https://dspace.org/) **6** (JSPUI and/or XMLUI) and/or **7** (Angular UI + REST) behind [Anubis](https://github.com/TecharoHQ/anubis). It explains a small set of **bot policy rules** that:
 
-- **ALLOW** machine-friendly and UI-critical paths (REST, OAI-PMH, SWORD, sitemaps, D6 discovery/search URLs, D7 `/browse/…` by path).
-- Apply a **proof-of-work CHALLENGE** to expensive Angular views (`/search/…`, browse under communities/collections).
+- **ALLOW** machine-friendly and UI-critical paths (REST, OAI-PMH, SWORD, sitemaps, static assets, D6 `/browse?type=…`, D7 `/browse/…` by path).
+- Leave expensive UI views (`/`, `/search/…`, D6 Discovery) to browser **thresholds** (typically PoW difficulty 4) so **one JWT cookie** works site-wide.
 
 The behaviour matches the YAML under `data/common/dspace-routes*.yaml` in this fork; the **share pack** below uses **English comments** so you can copy it to colleagues without translating headers.
 
@@ -16,8 +16,8 @@ The behaviour matches the YAML under `data/common/dspace-routes*.yaml` in this f
 Anubis walks the `bots:` list in order. The **first matching rule wins**. For DSpace you must:
 
 1. **ALLOW** DSpace 7 `/server/api`, OAI, SWORD, sitemaps, and path-based `/browse/…` before anything that might challenge them.
-2. **Do not** put a path-specific CHALLENGE on D6 Discovery/JSPUI (`/discover`, `/search-filter`, …); leave them to browser **thresholds** so one cookie works site-wide. Keep D6 `/browse?type=…` ALLOW (CEL) **before** rules that match `/search…`, so `/search-filter` (D6) is not mistaken for `/search` (D7 Angular).
-3. **CHALLENGE** D7 UI routes (`^/search(/.*)?$`, browse under `/communities/…/browse` and `/collections/…/browse`) **after** those D6 ALLOW rules.
+2. **Do not** put a path-specific CHALLENGE on D6 Discovery/JSPUI (`/discover`, `/search-filter`, …) or on the site home `/`; leave them to browser **thresholds** so one cookie works site-wide. Keep D6 `/browse?type=…` ALLOW (CEL) **before** rules that match `/search…`, so `/search-filter` (D6) is not mistaken for `/search` (D7 Angular).
+3. **Do not** put a path-specific CHALLENGE on D7 `/search` either (same cookie / threshold model). The former `dspace-routes-d7-ui-challenge.yaml` fragment was removed for that reason.
 
 If you change this order, you may break OAI harvesters, the Angular UI, or D6 Discovery.
 
@@ -33,12 +33,13 @@ If you change this order, you may break OAI harvesters, the Angular UI, or D6 Di
 | Sitemaps | `/sitemap*.xml`, `/server/sitemaps/…` | ALLOW |
 | D7 Angular browse (path) | `/browse`, `/browse/title`, … | ALLOW |
 | D6 JSPUI browse (query) | `/browse?type=title` (etc.) | ALLOW (CEL: `type` present and non-empty) |
+| Site home | `/` | thresholds (no path ALLOW) |
 | D6 XMLUI Discovery | `/search-filter`, `/discover`, `/browse-discovery`, `/recent-submissions` (+ under `/handle/…/`) | thresholds (no path rule) |
 | D6 JSPUI search | `/simple-search`, `/advanced-search`, `/community-list`, `/subject-search`, `/open-search` | thresholds (no path rule) |
-| D7 Angular search | `/search`, `/search/…` | CHALLENGE |
-| D7 browse in context | `/communities/…/browse`, `/collections/…/browse` | CHALLENGE |
+| D7 Angular search | `/search`, `/search/…` | thresholds (no path rule) |
+| D7 browse in context | `/communities/…/browse`, `/collections/…/browse` | thresholds (no path rule) |
 
-Challenge parameters for **D7** UI routes use `algorithm: fast` and `difficulty: 4` (aligned with the default / moderate-suspicion PoW). D6 Discovery/JSPUI rely on browser thresholds (same cookie as the rest of the site).
+Browser thresholds (e.g. `generic-browser` WEIGH → `moderate-suspicion`) typically use `algorithm: fast` and `difficulty: 4`, matching `DIFFICULTY`.
 
 ## ALLOW whitelist (crawlers, Google, monitoring)
 
@@ -75,10 +76,10 @@ From a checkout of this repository, the files live under:
 | File | Purpose |
 |------|---------|
 | [`dspace-routes-combined.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-combined.yaml) | **Single file** — import this once from your policy (easiest handoff). |
-| [`dspace-routes-d7-api.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-d7-api.yaml) | D7 API, protocols, path-`/browse` (fragment 1). |
-| [`dspace-routes-d6-legacy.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-d6-legacy.yaml) | D6 legacy paths (fragment 2). |
-| [`dspace-routes-d7-ui-challenge.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-d7-ui-challenge.yaml) | D7 heavy UI CHALLENGE (fragment 3). |
-| [`dspace-routes-aggregator.example.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-aggregator.example.yaml) | Template for three `import:` lines; replace `IMPORT_DIR` with an **absolute** directory path. |
+| [`dspace-static-allow.yaml`](/share/dspace-6-7-anubis-routes/dspace-static-allow.yaml) | Public static assets (themes, assets, bitstreams). |
+| [`dspace-routes-d7-api.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-d7-api.yaml) | D7 API, protocols, path-`/browse`. |
+| [`dspace-routes-d6-legacy.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-d6-legacy.yaml) | D6 legacy paths. |
+| [`dspace-routes-aggregator.example.yaml`](/share/dspace-6-7-anubis-routes/dspace-routes-aggregator.example.yaml) | Template for fragment `import:` lines; replace `IMPORT_DIR` with an **absolute** directory path. |
 | [`dspace-whitelist-custom-combined.yaml`](/share/dspace-6-7-anubis-routes/dspace-whitelist-custom-combined.yaml) | Single file for custom ALLOW rules (monitoring, Google extras, academic bots). |
 | [`dspace-whitelist-aggregator.example.yaml`](/share/dspace-6-7-anubis-routes/dspace-whitelist-aggregator.example.yaml) | Example import order for the full ALLOW block. |
 | [`better-stack-uptime-eu.yaml`](/share/dspace-6-7-anubis-routes/better-stack-uptime-eu.yaml), [`allow-google-search-ipv4.yaml`](/share/dspace-6-7-anubis-routes/allow-google-search-ipv4.yaml), [`allow-google-site-verification.yaml`](/share/dspace-6-7-anubis-routes/allow-google-site-verification.yaml), [`allow-googlebot-xff-fcrdns.yaml`](/share/dspace-6-7-anubis-routes/allow-googlebot-xff-fcrdns.yaml), [`academic-bots.yaml`](/share/dspace-6-7-anubis-routes/academic-bots.yaml), [`keep-internet-working.yaml`](/share/dspace-6-7-anubis-routes/keep-internet-working.yaml) | Individual whitelist fragments (English comments). |

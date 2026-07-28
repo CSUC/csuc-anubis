@@ -13,7 +13,7 @@ YAML snippets for Anubis bot policies in front of DSpace 6 (JSPUI/XMLUI) and DSp
 - **`dspace-whitelist-aggregator.example.yaml`** — example import order for the full ALLOW block (with `(data)/_allow-good`).
 - **`better-stack-uptime-eu.yaml`**, **`allow-google-*.yaml`**, **`academic-bots.yaml`**, **`keep-internet-working.yaml`** — whitelist fragments (English comments).
 - **`dspace-routes-combined.yaml`** — single import; easiest to share.
-- **`dspace-routes-d7-api.yaml`**, **`dspace-routes-d6-legacy.yaml`**, **`dspace-routes-d7-ui-challenge.yaml`** — three fragments (same merge order as the combined file).
+- **`dspace-static-allow.yaml`**, **`dspace-routes-d7-api.yaml`**, **`dspace-routes-d6-legacy.yaml`** — fragments (same merge order as the combined file). Home `/` and D7 `/search` use thresholds (no UI-challenge fragment).
 - **`dspace-routes-aggregator.example.yaml`** — replace `IMPORT_DIR` with an absolute path, then import this file from your main policy.
 - **`anubis-traffic-dashboard-openaccess-uoc.png`** — example Kibana dashboard (ALLOW / CHALLENGE / DENY over time) for the UOC Open Access DSpace host; include when sharing the pack.
 

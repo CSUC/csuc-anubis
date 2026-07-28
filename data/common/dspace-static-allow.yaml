@@ -1,12 +1,10 @@
 # Estàtics públics DSpace — ALLOW sense PoW (abans de CHALLENGE per umbral o UI).
 # DSpace 6 XMLUI: /themes/, /image/, etc. DSpace 7: /assets/ i bundles Angular a l'arrel.
-
-# Home DSpace 7: sense ALLOW, Mozilla cau a WEIGH→threshold/moderate-suspicion.
-# La cookie Anubis va lligada a policyRule; un challenge a /search no serveix per a /
-# (ping-pong de PoW entre rutes amb regles diferents).
-- name: dspace7-home
-  path_regex: ^/$
-  action: ALLOW
+#
+# Home `/` NO té ALLOW: Mozilla cau a WEIGH→threshold/moderate-suspicion (difficulty 4).
+# Un ALLOW a `/` (abans dspace7-home) deixava passar la portada D6/D7 sense PoW
+# (p. ex. relat.repositori.gencat.cat). Les rutes UI D7 (/search, …) també cauen
+# als umbrals perquè la cookie JWT quedi lligada a una sola regla de policy.
 
 - name: dspace-static-themes
   path_regex: ^/themes(/.*)?$

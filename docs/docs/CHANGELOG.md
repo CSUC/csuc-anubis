@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Challenge DSpace home `/` again: remove `dspace7-home` ALLOW from `dspace-static-allow.yaml`
+  (it skipped PoW on D6/D7 portals such as Relat). Remove D7 UI path CHALLENGE fragment so `/search`
+  and home share browser thresholds (one cookie, difficulty 4).
 - Lower DSpace 7 UI path challenges (`dspace-search`, community/collection browse) from
   difficulty **8** to **4** so deep links to `/search` match the default PoW (author report on
   openaccess.uoc.edu).

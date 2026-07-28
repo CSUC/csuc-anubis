@@ -1,5 +1,7 @@
 # DSpace 7 — API, protocols i facetes Angular per path (/browse/author|…).
-# Ordre: abans de dspace-routes-d6-legacy.yaml (browse amb query) i dspace-routes-d7-ui-challenge.yaml.
+# Ordre: abans de dspace-routes-d6-legacy.yaml (browse amb query).
+# /search i home cauen als umbrals (sense fragment d7-ui-challenge).
+
 
 # REST API: XHR de l'Angular (SSR i navegador). Sense ALLOW, challenge HTML trenca la UI.
 - name: dspace-rest-api
