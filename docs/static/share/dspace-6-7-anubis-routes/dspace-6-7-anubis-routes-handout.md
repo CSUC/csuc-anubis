@@ -34,7 +34,7 @@ If you change this order, you may break OAI harvesters, the Angular UI, or D6 Di
 | D7 Angular search | `/search`, `/search/…` | CHALLENGE |
 | D7 browse in context | `/communities/…/browse`, `/collections/…/browse` | CHALLENGE |
 
-Challenge parameters for **D7** UI routes use `algorithm: fast` and `difficulty: 8`. D6 Discovery/JSPUI rely on browser thresholds (same cookie as the rest of the site).
+Challenge parameters for **D7** UI routes use `algorithm: fast` and `difficulty: 4` (aligned with the default / moderate-suspicion PoW). D6 Discovery/JSPUI rely on browser thresholds (same cookie as the rest of the site).
 
 ## ALLOW whitelist (crawlers, Google, monitoring)
 

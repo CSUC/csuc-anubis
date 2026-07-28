@@ -110,6 +110,8 @@ del darrer salt TCP i la allowlist per IP **no** coincideix amb el probe.
 
 ### Canvis recents (política)
 
+- **2026-07-28**: CHALLENGE de rutes D7 UI (`dspace-search`, browse community/collection) passa de
+  difficulty **8** a **4** (alineat amb `DIFFICULTY` / `moderate-suspicion`).
 - **2026-07-28**: `deny-meta-facebook.yaml` (DENY AS32934) importat a `dspace.yaml` abans de
   `dspace-routes`, després de l’incident UIC-pro (crawl `*.fbsv.net` via `/browse` ALLOW i UA Mozilla).
   Anubis no té rate-limit; el DENY per prefix és la mitigaó fiable sense tocar Googlebot/acadèmics.

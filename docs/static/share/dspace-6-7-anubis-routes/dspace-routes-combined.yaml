@@ -106,18 +106,18 @@
   action: CHALLENGE
   challenge:
     algorithm: fast
-    difficulty: 8
+    difficulty: 4
 
 - name: dspace-community-browse
   path_regex: ^/communities/.*/browse
   action: CHALLENGE
   challenge:
     algorithm: fast
-    difficulty: 8
+    difficulty: 4
 
 - name: dspace-collection-browse
   path_regex: ^/collections/.*/browse
   action: CHALLENGE
   challenge:
     algorithm: fast
-    difficulty: 8
+    difficulty: 4

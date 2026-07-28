@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Lower DSpace 7 UI path challenges (`dspace-search`, community/collection browse) from
+  difficulty **8** to **4** so deep links to `/search` match the default PoW (author report on
+  openaccess.uoc.edu).
 - Mitigate aggressive Meta/Facebook crawls on DSpace: add `(data)/bots/deny-meta-facebook.yaml`
   (DENY AS32934 prefixes, including Mozilla UA from `*.fbsv.net`) and import it in
   `policies/dspace.yaml` **before** `dspace-routes` so `/browse?type=…` ALLOW cannot bypass it.
