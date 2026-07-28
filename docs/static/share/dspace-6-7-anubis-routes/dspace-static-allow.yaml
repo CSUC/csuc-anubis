@@ -1,5 +1,12 @@
 # DSpace public static assets — ALLOW without PoW (before UI CHALLENGE or browser thresholds).
-# DSpace 6 XMLUI: /themes/, /image/, etc. DSpace 7: /assets/.
+# DSpace 6 XMLUI: /themes/, /image/, etc. DSpace 7: /assets/ and root Angular hashed bundles.
+
+# DSpace 7 home: without ALLOW, Mozilla hits WEIGH→threshold/moderate-suspicion.
+# Anubis auth cookies are bound to policyRule; a /search challenge cookie does not
+# cover / (PoW ping-pong across different rules).
+- name: dspace7-home
+  path_regex: ^/$
+  action: ALLOW
 
 - name: dspace-static-themes
   path_regex: ^/themes(/.*)?$
@@ -7,6 +14,17 @@
 
 - name: dspace-static-assets-d7
   path_regex: ^/assets(/.*)?$
+  action: ALLOW
+
+# DSpace 7 Angular root bundles (main/runtime/lazy chunks and hashed CSS/themes).
+# Without this, Anubis returns challenge HTML instead of JS/CSS (empty app body)
+# and the challenge response clears the auth cookie.
+- name: dspace7-angular-root-hashed-js
+  path_regex: ^/[^/]+\.[A-Za-z0-9]+\.js$
+  action: ALLOW
+
+- name: dspace7-angular-root-hashed-css
+  path_regex: ^/[^/]+\.[A-Za-z0-9]+\.css$
   action: ALLOW
 
 - name: dspace-static-image

@@ -1,5 +1,12 @@
 # Estàtics públics DSpace — ALLOW sense PoW (abans de CHALLENGE per umbral o UI).
-# DSpace 6 XMLUI: /themes/, /image/, etc. DSpace 7: /assets/.
+# DSpace 6 XMLUI: /themes/, /image/, etc. DSpace 7: /assets/ i bundles Angular a l'arrel.
+
+# Home DSpace 7: sense ALLOW, Mozilla cau a WEIGH→threshold/moderate-suspicion.
+# La cookie Anubis va lligada a policyRule; un challenge a /search no serveix per a /
+# (ping-pong de PoW entre rutes amb regles diferents).
+- name: dspace7-home
+  path_regex: ^/$
+  action: ALLOW
 
 - name: dspace-static-themes
   path_regex: ^/themes(/.*)?$
@@ -7,6 +14,17 @@
 
 - name: dspace-static-assets-d7
   path_regex: ^/assets(/.*)?$
+  action: ALLOW
+
+# Bundles Angular DSpace 7 a l'arrel (main/runtime/lazy chunks i CSS/temes hashejats).
+# Sense això Anubis torna HTML de challenge amb Content-Type text/html i Angular
+# no arrenca (cos buit); a més el challenge esborra la cookie auth.
+- name: dspace7-angular-root-hashed-js
+  path_regex: ^/[^/]+\.[A-Za-z0-9]+\.js$
+  action: ALLOW
+
+- name: dspace7-angular-root-hashed-css
+  path_regex: ^/[^/]+\.[A-Za-z0-9]+\.css$
   action: ALLOW
 
 - name: dspace-static-image
