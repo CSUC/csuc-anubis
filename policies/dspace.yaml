@@ -40,6 +40,14 @@ bots:
   - import: (data)/crawlers/academic-bots.yaml
 
   # ═══════════════════════════════════════════════════════════════════
+  # DENY — Meta/Facebook (AS32934) abans dels ALLOW de rutes DSpace
+  # ═══════════════════════════════════════════════════════════════════
+  # El crawl agressiu usa UA Mozilla + IPs *.fbsv.net; sense aquesta regla
+  # passa per ALLOW /browse?type=… (dspace-routes-d6-legacy) o per cookie
+  # després d'un CHALLENGE. Googlebot / academic-bots no hi entren.
+  - import: (data)/bots/deny-meta-facebook.yaml
+
+  # ═══════════════════════════════════════════════════════════════════
   # ALLOW + CHALLENGE — rutes DSpace 6 + 7 (agregador + fragments a data/common/)
   # ═══════════════════════════════════════════════════════════════════
   # dspace-routes.yaml importa (ordre fix): dspace-static-allow.yaml,

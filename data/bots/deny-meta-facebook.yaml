@@ -1,0 +1,39 @@
+# DENY crawl agressiu Meta/Facebook (AS32934) per IP — no per User-Agent.
+#
+# Per què no per UA (com SiteImprove/Ahrefs): a l’incident UIC-pro (27→28/07/2026,
+# 22h–00h CEST) dspace.log mostra ~97% dels events amb ip_addr Meta
+# (173.252.*, 69.171.234.*, 69.63.184.*) i 0 línies amb FacebookBot/meta-external*.
+# Les sessions són anonymous sense UA identificable; el DENY per UA de ai-catchall
+# no els va aturar. IRTA-pro la mateixa nit: sense trànsit Meta (Googlebot residual).
+#
+# IMPORTANT: avaluar ABANS de dspace-routes-*.yaml (ALLOW /browse?type=…).
+# Googlebot / academic-bots no hi entren (ALLOW abans, altres IPs).
+#
+# Prefixos AS32934 (RIPEstat 2026-07-28) + /22 del crawler.
+# Previews (facebookexternalhit) ja eren DENY per UA amb ai-block-aggressive.
+- name: deny-meta-facebook-crawl
+  action: DENY
+  remote_addresses:
+    # IPv4
+    - 31.13.24.0/21
+    - 31.13.64.0/18
+    - 45.64.40.0/22
+    - 57.144.0.0/14
+    - 66.220.144.0/20
+    - 69.63.176.0/20
+    - 69.171.224.0/19
+    - 74.119.76.0/22
+    - 102.132.96.0/20
+    - 103.4.96.0/22
+    - 129.134.0.0/17
+    - 157.240.0.0/17
+    - 157.240.192.0/18
+    - 163.70.128.0/17
+    - 173.252.64.0/18
+    - 179.60.192.0/22
+    - 185.60.216.0/22
+    - 185.89.216.0/22
+    - 204.15.20.0/22
+    # IPv6 (Meta / Facebook, AS32934)
+    - 2a03:2880::/32
+    - 2620:0:1c00::/40

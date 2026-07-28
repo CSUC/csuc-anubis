@@ -55,6 +55,7 @@ d'Anubis (carpeta `data/` del codi font). Alguns útils:
 
 - `(data)/bots/_deny-pathological.yaml` — bots maliclosos
 - `(data)/bots/seo-scrapers-aggressive.yaml` — SEO scrapers agressius
+- `(data)/bots/deny-meta-facebook.yaml` — DENY IPs Meta/Facebook (AS32934); importar **abans** de `dspace-routes`
 - `(data)/meta/ai-block-aggressive.yaml` — bloqueig total IA/LLM
 - `(data)/meta/ai-block-moderate.yaml` — bloqueig moderat IA
 - `(data)/crawlers/_allow-good.yaml` — cercadors legítims (Google, Bing...)
@@ -109,6 +110,9 @@ del darrer salt TCP i la allowlist per IP **no** coincideix amb el probe.
 
 ### Canvis recents (política)
 
+- **2026-07-28**: `deny-meta-facebook.yaml` (DENY AS32934) importat a `dspace.yaml` abans de
+  `dspace-routes`, després de l’incident UIC-pro (crawl `*.fbsv.net` via `/browse` ALLOW i UA Mozilla).
+  Anubis no té rate-limit; el DENY per prefix és la mitigaó fiable sense tocar Googlebot/acadèmics.
 - **2026-07-21**: Es retiren els CHALLENGE per ruta a D6 Discovery/JSPUI
   (`dspace-routes-d6-legacy.yaml`); aquestes URLs cauen als umbrals (`generic-browser`)
   per evitar un segon PoW (la cookie JWT queda lligada al hash de la regla).

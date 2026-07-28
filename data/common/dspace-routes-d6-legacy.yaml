@@ -17,6 +17,8 @@
   action: ALLOW
 
 # /browse?type=… (path_regex no ve la query; JSPUI / enllaços legacy).
+# Nota: Meta/Facebook es DENY abans d'aquest fragment (deny-meta-facebook a dspace.yaml);
+# sense això, un crawl amb UA Mozilla entraria aquí amb ALLOW sense challenge.
 - name: dspace-browse-query-facets-allow
   action: ALLOW
   expression:
