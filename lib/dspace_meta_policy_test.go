@@ -7,7 +7,7 @@ import (
 )
 
 func TestDSpacePolicyLoadsMetaDeny(t *testing.T) {
-	pol, err := LoadPoliciesOrDefault(t.Context(), "../policies/dspace.yaml", 4, "info")
+	pol, err := LoadPoliciesOrDefault(t.Context(), "../policies/dspace.yaml", 4, "info", false)
 	if err != nil {
 		t.Fatalf("load policies/dspace.yaml: %v", err)
 	}

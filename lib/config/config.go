@@ -242,7 +242,7 @@ func (is *ImportStatement) load() error {
 	if err != nil {
 		return fmt.Errorf("%w: %s: %w", ErrInvalidImportStatement, is.Import, err)
 	}
-	defer fin.Close()
+	defer fin.Close() //nolint:errcheck
 
 	var imported []BotOrImport
 	var result []BotConfig
@@ -259,7 +259,7 @@ func (is *ImportStatement) load() error {
 		}
 
 		if b.ImportStatement != nil {
-			result = append(result, b.ImportStatement.Bots...)
+			result = append(result, b.Bots...)
 		}
 
 		if b.BotConfig != nil {
@@ -334,6 +334,8 @@ type fileConfig struct {
 	DNSBL       bool                `json:"dnsbl"`
 	DNSTTL      DnsTTL              `json:"dns_ttl"`
 	Logging     *Logging            `json:"logging"`
+	Metrics     *Metrics            `json:"metrics,omitempty"`
+	Honeypot    *Honeypot           `json:"honeypot"`
 }
 
 func (c *fileConfig) Valid() error {
@@ -375,6 +377,18 @@ func (c *fileConfig) Valid() error {
 		}
 	}
 
+	if c.Metrics != nil {
+		if err := c.Metrics.Valid(); err != nil {
+			errs = append(errs, err)
+		}
+	}
+
+	if c.Honeypot != nil {
+		if err := c.Honeypot.Valid(); err != nil {
+			errs = append(errs, err)
+		}
+	}
+
 	if len(errs) != 0 {
 		return fmt.Errorf("config is not valid:\n%w", errors.Join(errs...))
 	}
@@ -395,7 +409,8 @@ func Load(fin io.Reader, fname string) (*Config, error) {
 		Store: &Store{
 			Backend: "memory",
 		},
-		Logging: (Logging{}).Default(),
+		Logging:  (Logging{}).Default(),
+		Honeypot: new((Honeypot{}).Default()),
 	}
 
 	if err := yaml.NewYAMLToJSONDecoder(fin).Decode(&c); err != nil {
@@ -417,6 +432,8 @@ func Load(fin io.Reader, fname string) (*Config, error) {
 		StatusCodes: c.StatusCodes,
 		Store:       c.Store,
 		Logging:     c.Logging,
+		Metrics:     c.Metrics,
+		Honeypot:    c.Honeypot,
 	}
 
 	if c.OpenGraph.TimeToLive != "" {
@@ -434,7 +451,7 @@ func Load(fin io.Reader, fname string) (*Config, error) {
 				continue
 			}
 
-			result.Bots = append(result.Bots, boi.ImportStatement.Bots...)
+			result.Bots = append(result.Bots, boi.Bots...)
 		}
 
 		if boi.BotConfig != nil {
@@ -508,6 +525,8 @@ type Config struct {
 	Logging     *Logging
 	DNSBL       bool
 	DNSTTL      DnsTTL
+	Metrics     *Metrics
+	Honeypot    *Honeypot
 }
 
 func (c Config) Valid() error {

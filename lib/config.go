@@ -47,6 +47,7 @@ type Options struct {
 	OpenGraph                config.OpenGraph
 	ServeRobotsTXT           bool
 	CookieSecure             bool
+	CookieHttpOnly           bool
 	CookieSameSite           http.SameSite
 	Logger                   *slog.Logger
 	LogLevel                 string
@@ -55,7 +56,7 @@ type Options struct {
 	DifficultyInJWT          bool
 }
 
-func LoadPoliciesOrDefault(ctx context.Context, fname string, defaultDifficulty int, logLevel string) (*policy.ParsedConfig, error) {
+func LoadPoliciesOrDefault(ctx context.Context, fname string, defaultDifficulty int, logLevel string, subrequestMode bool) (*policy.ParsedConfig, error) {
 	var fin io.ReadCloser
 	var err error
 
@@ -75,11 +76,11 @@ func LoadPoliciesOrDefault(ctx context.Context, fname string, defaultDifficulty 
 	defer func(fin io.ReadCloser) {
 		err := fin.Close()
 		if err != nil {
-			slog.Error("failed to close policy file", "file", fname, "err", err)
+			slog.ErrorContext(ctx, "failed to close policy file", "file", fname, "err", err)
 		}
 	}(fin)
 
-	anubisPolicy, err := policy.ParseConfig(ctx, fin, fname, defaultDifficulty, logLevel)
+	anubisPolicy, err := policy.ParseConfig(ctx, fin, fname, defaultDifficulty, logLevel, subrequestMode)
 	if err != nil {
 		return nil, fmt.Errorf("can't parse policy file %s: %w", fname, err)
 	}
@@ -180,7 +181,7 @@ func New(opts Options) (*Server, error) {
 			anubis.APIPrefix+"imprint",
 			noIndexHeaders(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				templ.Handler(
-					web.Base(opts.Policy.Impressum.Page.Title, opts.Policy.Impressum.Page, opts.Policy.Impressum, localization.GetLocalizer(r)),
+					web.Base(opts.Policy.Impressum.Page.Title, opts.Policy.Impressum.Page, opts.Policy.Impressum, opts.Policy.Honeypot, localization.GetLocalizer(r)),
 				).ServeHTTP(w, r)
 			})),
 			"GET",
@@ -191,31 +192,25 @@ func New(opts Options) (*Server, error) {
 	registerWithPrefix(anubis.APIPrefix+"check", noIndexHeaders(http.HandlerFunc(result.maybeReverseProxyHttpStatusOnly)), "")
 	registerWithPrefix("/", http.HandlerFunc(result.maybeReverseProxyOrPage), "")
 
-	mazeGen, err := naive.New(result.store, result.logger)
-	if err == nil {
-		registerWithPrefix(anubis.APIPrefix+"honeypot/{id}/{stage}", noIndexHeaders(mazeGen), http.MethodGet)
+	if opts.Policy.Honeypot != nil && opts.Policy.Honeypot.Enabled {
+		mazeGen, err := naive.New(result.store, result.logger)
+		if err == nil {
+			registerWithPrefix(anubis.APIPrefix+"honeypot/{id}/{stage}", noIndexHeaders(mazeGen), http.MethodGet)
 
-		opts.Policy.Bots = append(
-			opts.Policy.Bots,
-			policy.Bot{
-				Rules:  mazeGen.CheckNetwork(),
-				Action: config.RuleWeigh,
-				Weight: &config.Weight{
-					Adjust: 30,
+			opts.Policy.Bots = append(
+				opts.Policy.Bots,
+				policy.Bot{
+					Rules:  mazeGen.CheckNetwork(),
+					Action: config.RuleWeigh,
+					Weight: &config.Weight{
+						Adjust: 30,
+					},
+					Name: "honeypot/network",
 				},
-				Name: "honeypot/network",
-			},
-			policy.Bot{
-				Rules:  mazeGen.CheckUA(),
-				Action: config.RuleWeigh,
-				Weight: &config.Weight{
-					Adjust: 30,
-				},
-				Name: "honeypot/user-agent",
-			},
-		)
-	} else {
-		result.logger.Error("can't init honeypot subsystem", "err", err)
+			)
+		} else {
+			result.logger.Error("can't init honeypot subsystem", "err", err)
+		}
 	}
 
 	//goland:noinspection GoBoolExpressions

@@ -62,5 +62,6 @@
   "js_iterations": "iteracions",
   "js_finished_reading": "He acabat de llegir, continuar →",
   "js_calculation_error": "Error de càlcul!",
-  "js_calculation_error_msg": "Ha fallat en calcular la verificació:"
+  "js_calculation_error_msg": "Ha fallat en calcular la verificació:",
+  "script_load_error": "Anubis no ha pogut carregar el seu JavaScript. És possible que el servidor estigui sobrecarregat. Si us plau, recarregueu la pàgina per tornar-ho a provar."
 }
