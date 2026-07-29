@@ -1,5 +1,5 @@
 # Sin apt: en vuestro CI fallan las firmas (Debian y Ubuntu). Misma familia que rpb7-frontend (Alpine + apk).
-FROM golang:1.24-alpine AS builder
+FROM golang:1.26-alpine AS builder
 
 RUN apk add --no-cache bash git nodejs npm
 
@@ -27,7 +27,7 @@ RUN cd web && \
 
 RUN go generate ./...
 
-ARG VERSION=1.25.0-csuc
+ARG VERSION=1.26.2-csuc
 ENV CGO_ENABLED=0
 RUN go build -o /anubis -ldflags "-s -w -X 'github.com/TecharoHQ/anubis.Version=${VERSION}'" ./cmd/anubis
 
