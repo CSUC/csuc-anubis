@@ -15,7 +15,7 @@ The behaviour matches the YAML under `data/common/dspace-routes*.yaml` in this f
 
 Anubis walks the `bots:` list in order. The **first matching rule wins**. For DSpace you must:
 
-1. **ALLOW** DSpace 7 `/server/api`, OAI, SWORD, sitemaps, and path-based `/browse/…` before anything that might challenge them.
+1. **ALLOW** DSpace 7 `/server/api`, Shibboleth (`/Shibboleth.sso/…`), OAI, SWORD, sitemaps, and path-based `/browse/…` before anything that might challenge them.
 2. **Do not** put a path-specific CHALLENGE on D6 Discovery/JSPUI (`/discover`, `/search-filter`, …) or on the site home `/`; leave them to browser **thresholds** so one cookie works site-wide. Keep D6 `/browse?type=…` ALLOW (CEL) **before** rules that match `/search…`, so `/search-filter` (D6) is not mistaken for `/search` (D7 Angular).
 3. **Do not** put a path-specific CHALLENGE on D7 `/search` either (same cookie / threshold model). The former `dspace-routes-d7-ui-challenge.yaml` fragment was removed for that reason.
 
@@ -26,6 +26,7 @@ If you change this order, you may break OAI harvesters, the Angular UI, or D6 Di
 | Area | Typical paths | Action here |
 |------|----------------|-------------|
 | D7 REST / SSR API | `/server/api/…` | ALLOW |
+| Shibboleth SP (SAML login) | `/Shibboleth.sso/…` | ALLOW |
 | D7 WebJars / HAL | `/server/webjars/…`, `/server` | ALLOW |
 | OAI-PMH | `/server/oai`, `/oai` | ALLOW |
 | SWORD | `/sword`, `/swordv2`, `/server/sword…` | ALLOW |

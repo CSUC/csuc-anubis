@@ -22,6 +22,7 @@ If you change this order, you may break OAI harvesters, the Angular UI, or D6 Di
 | Area | Typical paths | Action here |
 |------|----------------|-------------|
 | D7 REST / SSR API | `/server/api/…` | ALLOW |
+| Shibboleth SP (SAML login) | `/Shibboleth.sso/…` | ALLOW |
 | D7 WebJars / HAL | `/server/webjars/…`, `/server` | ALLOW |
 | OAI-PMH | `/server/oai`, `/oai` | ALLOW |
 | SWORD | `/sword`, `/swordv2`, `/server/sword…` | ALLOW |

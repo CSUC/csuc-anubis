@@ -110,6 +110,8 @@ del darrer salt TCP i la allowlist per IP **no** coincideix amb el probe.
 
 ### Canvis recents (política)
 
+- **2026-07-29**: ALLOW `/Shibboleth.sso/…` a `dspace-routes-d7-api.yaml` per no substituir el
+  login SAML per HTML de challenge (DSpace 7 + mod_shib; incidència openaccess.uoc.edu).
 - **2026-07-28**: Es retira `dspace7-home` (ALLOW `/`); la portada D6/D7 torna als umbrals.
   Es elimina el fragment D7 UI challenge (`/search` també als umbrals) per una sola cookie.
 - **2026-07-28**: CHALLENGE de rutes D7 UI (`dspace-search`, browse community/collection) passa de

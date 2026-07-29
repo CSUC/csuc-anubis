@@ -53,6 +53,12 @@
   path_regex: ^/server/api(/.*)?$
   action: ALLOW
 
+# Shibboleth SP (mod_shib): SAML login redirects the browser to /Shibboleth.sso/Login
+# (outside /server/api). Without ALLOW, Anubis returns challenge HTML and breaks SSO.
+- name: dspace-shibboleth-sso
+  path_regex: ^/Shibboleth\.sso(/.*)?$
+  action: ALLOW
+
 # Spring WebJars (jquery, bootstrap): OAI-PMH HTML page links ../webjars/... → /server/webjars/...
 - name: dspace-spring-webjars
   path_regex: ^/server/webjars(/.*)?$
